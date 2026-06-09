@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Евиденција на одмори</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2ee;--surface:#fff;--surface2:#f9f8f5;
+  --border:#e2ddd6;--border2:#ccc8bf;
+  --text:#1a1714;--text2:#5a554e;--text3:#9a9288;
+  --accent:#2d5a3d;--accent-text:#1e3d29;
+  --warn:#7a4f1a;--warn-light:#fdf3e7;
+  --danger:#8b1a1a;--danger-light:#fdf0f0;
+  --info:#1a3d6b;--info-light:#e8eef7;
+  --success:#1e5c32;--success-light:#eaf3ec;
+  --holiday:#5c1a6b;--holiday-light:#f5eefa;
+  --birthday:#b5451b;--birthday-light:#fff3ee;
+  --travel:#0e5a7a;--travel-light:#e8f4fa;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);
+  --radius:8px;--radius-lg:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;}
+.screen{display:none;}
+#screen-login{min-height:100vh;display:none;align-items:center;justify-content:center;background:var(--bg);}
+#screen-login.active{display:flex;}
+.screen.active{display:block;}
+
+/* LOGIN */
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;width:390px;box-shadow:var(--shadow);}
+.login-logo{width:52px;height:52px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:22px;}
+.login-company{text-align:center;font-size:14px;font-weight:600;color:var(--accent);margin-bottom:2px;min-height:20px;}
+.login-title{text-align:center;font-size:20px;font-weight:600;margin-bottom:4px;}
+.login-sub{text-align:center;color:var(--text2);font-size:13px;margin-bottom:1.75rem;}
+
+/* FORMS */
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:11.5px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+.form-group select,.form-group input,.form-group textarea{width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:inherit;font-size:13.5px;outline:none;transition:border-color .15s;}
+.form-group select:focus,.form-group input:focus,.form-group textarea:focus{border-color:var(--accent);}
+.pass-wrap{position:relative;}
+.pass-wrap input{padding-right:40px;}
+.pass-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;padding:2px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--radius);border:1px solid transparent;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-primary:hover{background:var(--accent-text);}
+.btn-secondary{background:var(--surface2);color:var(--text);border-color:var(--border2);}
+.btn-secondary:hover{background:var(--border);}
+.btn-danger{background:var(--danger-light);color:var(--danger);border-color:#f0b0b0;}
+.btn-danger:hover{background:#fce0e0;}
+.btn-success{background:var(--success-light);color:var(--success);border-color:#b0d8bc;}
+.btn-success:hover{background:#d5eeda;}
+.btn-info{background:var(--info-light);color:var(--info);border-color:#a0bce0;}
+.btn-holiday{background:var(--holiday-light);color:var(--holiday);border-color:#d0a0e8;}
+.btn-holiday:hover{background:#ecddf7;}
+.btn-full{width:100%;justify-content:center;padding:10px;}
+
+/* ALERTS */
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:14px;}
+.alert-danger{background:var(--danger-light);color:var(--danger);border:1px solid #f0b0b0;}
+.alert-success{background:var(--success-light);color:var(--success);border:1px solid #b0d8bc;}
+.alert-info{background:var(--info-light);color:var(--info);border:1px solid #a0bce0;}
+.alert-holiday{background:var(--holiday-light);color:var(--holiday);border:1px solid #d0a0e8;}
+
+/* NAVBAR */
+#navbar{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:none;}
+#navbar.visible{display:block;}
+.nav-inner{max-width:1260px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:4px;height:52px;}
+.nav-logo{font-weight:600;font-size:15px;margin-right:12px;color:var(--accent);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.nav-logo-icon{background:var(--accent);color:white;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;}
+.nav-links{display:flex;gap:2px;flex:1;flex-wrap:wrap;}
+.nav-btn{padding:6px 11px;border-radius:var(--radius);border:none;background:transparent;color:var(--text2);font-family:inherit;font-size:13px;cursor:pointer;font-weight:400;position:relative;transition:all .15s;}
+.nav-btn:hover{background:var(--surface2);color:var(--text);}
+.nav-btn.active{background:var(--surface2);color:var(--text);font-weight:500;}
+.badge{position:absolute;top:2px;right:2px;background:var(--danger);color:white;font-size:9px;font-weight:600;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;}
+.nav-user{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:600;flex-shrink:0;}
+.nav-username{font-size:13px;color:var(--text2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tag-admin{font-size:10px;padding:2px 7px;background:var(--warn-light);color:var(--warn);border-radius:20px;font-weight:600;border:1px solid #f0d0a0;}
+
+/* MAIN */
+.main-content{max-width:1260px;margin:0 auto;padding:28px 20px;}
+.page-title{font-size:22px;font-weight:600;margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--text2);margin-bottom:24px;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;box-shadow:var(--shadow);margin-bottom:16px;}
+.card-title{font-size:15px;font-weight:600;margin-bottom:14px;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.stat-card{padding:1rem 1.25rem;border-radius:var(--radius);border:1px solid var(--border);}
+.stat-card.green{background:var(--success-light);border-color:#b0d8bc;}
+.stat-card.blue{background:var(--info-light);border-color:#a0bce0;}
+.stat-card.orange{background:var(--warn-light);border-color:#f0d0a0;}
+.stat-card.gray{background:var(--surface2);}
+.stat-card.purple{background:var(--holiday-light);border-color:#d0a0e8;}
+.stat-label{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.stat-val{font-size:28px;font-weight:600;font-family:'IBM Plex Mono',monospace;}
+.stat-sub{font-size:12px;color:var(--text3);}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{padding:9px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);background:var(--surface2);}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid transparent;}
+.tag-pending{background:var(--warn-light);color:var(--warn);border-color:#f0d0a0;}
+.tag-approved{background:var(--success-light);color:var(--success);border-color:#b0d8bc;}
+.tag-rejected{background:var(--danger-light);color:var(--danger);border-color:#f0b0b0;}
+.tag-holiday{background:var(--holiday-light);color:var(--holiday);border-color:#d0a0e8;}
+.tag-birthday{background:var(--birthday-light);color:var(--birthday);border-color:#f0c0a0;}
+.tag-travel{background:var(--travel-light);color:var(--travel);border-color:#a0cce0;}
+.tag-pending_edit{background:#fff8e1;color:#b45309;border-color:#ffe082;}
+.tag-cancelled{background:#f5f5f5;color:#999;border-color:#ddd;}
+.req-card-cancelled{opacity:0.65;}
+.row-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
+
+/* REQUEST CARD */
+.req-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px;}
+.req-info{flex:1;min-width:0;}
+.req-type{font-weight:600;font-size:14px;}
+.req-detail{font-size:13px;color:var(--text2);margin-top:2px;}
+.req-note{font-size:12px;color:var(--text3);margin-top:2px;}
+.req-meta{font-size:11px;color:var(--text3);margin-top:4px;}
+.req-actions{display:flex;gap:6px;flex-shrink:0;}
+
+/* HOLIDAY LIST ITEM */
+.hol-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:8px;background:var(--surface);}
+.hol-date{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--holiday);min-width:90px;}
+.hol-name{flex:1;font-size:13px;}
+.hol-tag{font-size:10px;padding:2px 6px;border-radius:20px;background:var(--holiday-light);color:var(--holiday);border:1px solid #d0a0e8;font-weight:600;}
+
+/* CALENDAR GRID */
+.cal-year-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.cal-year-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;font-family:inherit;font-size:13px;cursor:pointer;color:var(--text2);}
+.cal-year-btn.active{background:var(--holiday);color:white;border-color:var(--holiday);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.active{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;max-width:540px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.15);max-height:90vh;overflow-y:auto;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
+.modal-title{font-size:17px;font-weight:600;}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);padding:2px 6px;border-radius:4px;}
+.modal-close:hover{background:var(--surface2);}
+.modal-footer{display:flex;gap:8px;margin-top:1.25rem;}
+
+/* INLINE EDIT */
+.inline-input{width:70px;padding:4px 7px;border:1px solid var(--border2);border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--surface);color:var(--text);}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;}
+.filter-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;font-family:inherit;font-size:12px;cursor:pointer;color:var(--text2);font-weight:400;}
+.filter-btn.active{background:var(--accent);color:white;border-color:var(--accent);font-weight:500;}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:14px;}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+
+/* INFO BOX */
+.info-box{background:var(--info-light);border:1px solid #a0bce0;border-radius:var(--radius);padding:10px 14px;font-size:13px;color:var(--info);margin-bottom:14px;}
+
+/* ROW HEADER */
+.row-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+
+/* SETTINGS SECTION */
+.set-sec{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+
+.flex{display:flex;}.gap-8{gap:8px;}.items-center{align-items:center;}
+.text-danger{color:var(--danger);}.text-success{color:var(--success);}
+.fw-600{font-weight:600;}.font-mono{font-family:'IBM Plex Mono',monospace;}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="nav-logo-icon">📅</span>
+      <span id="nav-company-name">Евиденција на одмори</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-nav="dashboard">Почетна</button>
+      <button class="nav-btn admin-only" data-nav="employees">Вработени</button>
+      <button class="nav-btn" data-nav="requests" id="nav-requests">Барања</button>
+      <button class="nav-btn" data-nav="newrequest">Ново барање</button>
+      <button class="nav-btn admin-only" data-nav="holidays">🗓 Неработни денови</button>
+      <button class="nav-btn" data-nav="birthdays">🎂 Родендени</button>
+      <button class="nav-btn" data-nav="travels">✈ Патувања / Обуки</button>
+      <button class="nav-btn admin-only" data-nav="settings">Поставки</button>
+    </div>
+    <div class="nav-user">
+      <div class="avatar" id="nav-avatar"></div>
+      <span class="nav-username" id="nav-username"></span>
+      <span class="tag-admin" id="nav-admin-tag" style="display:none">Админ</span>
+      <button class="btn btn-secondary" onclick="logout()" style="padding:5px 10px;font-size:12px">Излез</button>
+    </div>
+  </div>
+</nav>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">📅</div>
+    <div class="login-company" id="login-company"></div>
+    <h1 class="login-title">Евиденција на одмори</h1>
+    <p class="login-sub">Пријавете се во системот</p>
+    <div class="form-group">
+      <label>Вработен</label>
+      <input id="login-name" list="login-name-list" placeholder="Внесете ime" autocomplete="off" style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);font-family:inherit;font-size:13.5px;outline:none;">
+<datalist id="login-name-list"></datalist>
+    </div>
+    <div class="form-group">
+      <label>Лозинка</label>
+      <div class="pass-wrap">
+        <input type="password" id="login-pass" placeholder="Внесете лозинка" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="pass-eye" type="button" onclick="togglePass('login-pass',this)">👁</button>
+      </div>
+    </div>
+    <div id="login-error" class="alert alert-danger" style="display:none"></div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Влез во системот</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="screen-dashboard" class="screen" style="display:none">
+  <div class="main-content">
+    <div class="row-header">
+      <div>
+        <h1 class="page-title" id="dash-name"></h1>
+        <p class="page-sub" id="dash-role"></p>
+      </div>
+      <button class="btn btn-secondary" onclick="printFormular()">📄 Формулар за одмор</button>
+    </div>
+    <div class="stat-grid" id="dash-stats"></div>
+    <div class="card">
+      <div class="card-title">Мои барања</div>
+      <div id="dash-requests"></div>
+    </div>
+    <div class="card" id="admin-table-card" style="display:none">
+      <div class="card-title">Преглед — сите вработени</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Вработен</th><th>Претх. год.</th><th>Искор. претх.</th>
+            <th>Тековна год.</th><th>Искор. тек.</th><th>Преостанато</th>
+          </tr></thead>
+          <tbody id="admin-emp-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMPLOYEES -->
+<div id="screen-employees" class="screen" style="display:none">
+  <div class="main-content">
+    <h1 class="page-title">Управување со вработени</h1>
+    <p class="page-sub">Само администраторот може да додава, брише и уредува</p>
+    <div class="card">
+      <div class="card-title">Додај нов вработен</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="margin:0;flex:1;min-width:180px">
+          <label>Ime и презиме</label>
+          <input id="new-emp-name" placeholder="Внесете ime...">
+        </div>
+        <div class="form-group" style="margin:0;width:140px">
+          <label>Тековна год.</label>
+          <input id="new-emp-curr" type="number" value="20" min="0" max="365">
+        </div>
+        <div class="form-group" style="margin:0;width:140px">
+          <label>Претх. год.</label>
+          <input id="new-emp-prev" type="number" value="0" min="0" max="365">
+        </div>
+        <button class="btn btn-success" onclick="addEmployee()">+ Додај</button>
+      </div>
+      <div id="add-emp-error" class="alert alert-danger" style="display:none;margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Листа на вработени (<span id="emp-count"></span>)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Вработен</th><th>Претх.</th><th>Искор.П</th>
+            <th>Тековна</th><th>Искор.Т</th><th>Преостан.</th><th>Акции</th>
+          </tr></thead>
+          <tbody id="emp-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REQUESTS -->
+<div id="screen-requests" class="screen" style="display:none">
+  <div class="main-content">
+    <h1 class="page-title" id="req-title">Барања</h1>
+    <p class="page-sub" id="req-sub"></p>
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">Сите</button>
+      <button class="filter-btn" data-filter="pending">Во тек</button>
+      <button class="filter-btn" data-filter="pending_edit">⟳ Промени</button>
+      <button class="filter-btn" data-filter="pending_cancel">🚫 Поништувања</button>
+      <button class="filter-btn" data-filter="approved">Одобрени</button>
+      <button class="filter-btn" data-filter="rejected">Одбиени</button>
+      <button class="filter-btn" data-filter="cancelled">Поништени</button>
+    </div>
+    <div id="req-list"></div>
+  </div>
+</div>
+
+<!-- NEW REQUEST -->
+<div id="screen-newrequest" class="screen" style="display:none">
+  <div class="main-content">
+    <h1 class="page-title">Ново барање</h1>
+    <p class="page-sub">Поднесете барање до администраторот</p>
+    <div class="card" style="max-width:600px">
+      <div class="form-group">
+        <label>Тип на барање</label>
+        <select id="req-type" onchange="updateReqForm()">
+          <option>Годишен одмор</option>
+          <option>Обука</option>
+          <option>Службено патување</option>
+          <option>Боледување</option>
+          <option>Оправдано отсуство</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label id="req-from-label">Од датум</label>
+          <input type="date" id="req-from" onchange="calcDays()">
+        </div>
+        <div class="form-group">
+          <label id="req-to-label">До датум</label>
+          <input type="date" id="req-to" onchange="calcDays()">
+        </div>
+      </div>
+      <div id="days-preview" class="info-box" style="display:none"></div>
+      <div id="holidays-preview" class="alert-holiday alert" style="display:none"></div>
+      <div class="form-group">
+        <label>Напомена (необавезно)</label>
+        <textarea id="req-note" rows="3" placeholder="Дополнителни информации..."></textarea>
+      </div>
+      <div id="req-error" class="alert alert-danger" style="display:none"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="submitRequest()" style="flex:1;justify-content:center">Поднеси барање</button>
+        <button class="btn btn-secondary" onclick="navTo('requests')">Откажи</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOLIDAYS (admin only) -->
+<div id="screen-holidays" class="screen" style="display:none">
+  <div class="main-content">
+    <h1 class="page-title">🗓 Неработни денови</h1>
+    <p class="page-sub">Државни празници и неработни денови — не се одбиваат од годишен одмор</p>
+
+    <!-- year tabs -->
+    <div class="cal-year-tabs" id="hol-year-tabs"></div>
+
+    <!-- add new -->
+    <div class="card">
+      <div class="card-title">Додај неработен ден</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="margin:0">
+          <label>Датум</label>
+          <input type="date" id="hol-date" style="width:160px">
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:200px">
+          <label>Назив на празникот</label>
+          <input id="hol-name" placeholder="Пр. Нова Година...">
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Тип</label>
+          <select id="hol-type" style="width:170px">
+            <option value="national">Државен празник</option>
+            <option value="religious">Верски празник</option>
+            <option value="other">Друго неработно</option>
+          </select>
+        </div>
+        <button class="btn btn-holiday" onclick="addHoliday()">+ Додај</button>
+      </div>
+      <div id="hol-error" class="alert alert-danger" style="display:none;margin-top:10px"></div>
+      <div style="margin-top:14px">
+        <button class="btn btn-secondary" onclick="loadMKHolidays()" style="font-size:12px">📋 Вчитај македонски празници за избраната година</button>
+      </div>
+    </div>
+
+    <!-- list -->
+    <div class="card">
+      <div class="card-title" id="hol-list-title">Неработни денови</div>
+      <div id="hol-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BIRTHDAYS (all users can view, admin can add/delete) -->
+<div id="screen-birthdays" class="screen" style="display:none">
+  <div class="main-content">
+    <h1 class="page-title">🎂 Родендени</h1>
+    <p class="page-sub">Родендени на вработените — видливо за сите</p>
+
+    <!-- Notification permission -->
+    <div id="bday-notif-bar" class="info-box" style="display:none;cursor:pointer" onclick="requestBdayNotif()">
+      🔔 Дозволете нотификации за да добивате потсетник за родендени →
+    </div>
+
+    <!-- Upcoming birthdays banner -->
+    <div id="bday-upcoming" style="margin-bottom:16px"></div>
+
+    <!-- add new (admin only) -->
+    <div class="card" id="bday-add-card">
+      <div class="card-title">Додај роденден</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="margin:0;flex:1;min-width:180px">
+          <label>Вработен</label>
+          <select id="bday-emp-sel" style="width:100%"></select>
+        </div>
+        <div class="form-group" style="margin:0;width:175px">
+          <label>Датум на раѓање</label>
+          <input type="date" id="bday-date">
+        </div>
+        <button class="btn" style="background:var(--birthday-light);color:var(--birthday);border-color:#f0c0a0" onclick="addBirthday()">+ Додај</button>
+      </div>
+      <div id="bday-error" class="alert alert-danger" style="display:none;margin-top:10px"></div>
+    </div>
+
+    <!-- list -->
+    <div class="card">
+      <div class="card-title" id="bday-list-title">Листа на родендени</div>
+      <div id="bday-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRAVELS / TRAININGS (visible to ALL) -->
+<div id="screen-travels" class="screen" style="display:none">
+  <div class="main-content">
+    <div class="row-header">
+      <div>
+        <h1 class="page-title">✈ Патувања и обуки</h1>
+        <p class="page-sub">Службени патувања, обуки и конференции на вработените</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="filter-bar" style="margin:0">
+          <button class="filter-btn active" data-trv-filter="all" onclick="setTrvFilter('all',this)">Сите</button>
+          <button class="filter-btn" data-trv-filter="travel" onclick="setTrvFilter('travel',this)">✈ Патувања</button>
+          <button class="filter-btn" data-trv-filter="training" onclick="setTrvFilter('training',this)">📚 Обуки</button>
+          <button class="filter-btn" data-trv-filter="conference" onclick="setTrvFilter('conference',this)">🎤 Конференции</button>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-secondary" id="trv-view-cal" onclick="setTrvView('cal')" style="padding:6px 12px;font-size:12px">📅 Календар</button>
+          <button class="btn btn-secondary" id="trv-view-list" onclick="setTrvView('list')" style="padding:6px 12px;font-size:12px">☰ Листа</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- add new (admin only) -->
+    <div class="card" id="trv-add-card">
+      <div class="card-title">+ Додај запис</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="margin:0;flex:1;min-width:170px">
+          <label>Вработен</label>
+          <select id="trv-emp-sel" style="width:100%"></select>
+        </div>
+        <div class="form-group" style="margin:0;width:160px">
+          <label>Тип</label>
+          <select id="trv-type" style="width:100%">
+            <option value="travel">Службено патување</option>
+            <option value="training">Обука</option>
+            <option value="conference">Конференција</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;width:150px">
+          <label>Од датум</label>
+          <input type="date" id="trv-from">
+        </div>
+        <div class="form-group" style="margin:0;width:150px">
+          <label>До датум</label>
+          <input type="date" id="trv-to">
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:160px">
+          <label>Опис / Локација</label>
+          <input id="trv-desc" placeholder="Пр. Белград — партнерски состанок...">
+        </div>
+        <button class="btn" style="background:var(--travel-light);color:var(--travel);border-color:#a0cce0" onclick="addTravel()">+ Додај</button>
+      </div>
+      <div id="trv-error" class="alert alert-danger" style="display:none;margin-top:10px"></div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div id="trv-cal-wrap">
+      <div class="card" style="padding:0;overflow:hidden">
+        <!-- Cal header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)">
+          <button class="btn btn-secondary" onclick="trvCalMove(-1)" style="padding:5px 12px;font-size:13px">‹ Претходен</button>
+          <span id="trv-cal-title" style="font-size:16px;font-weight:600"></span>
+          <button class="btn btn-secondary" onclick="trvCalMove(1)" style="padding:5px 12px;font-size:13px">Следен ›</button>
+        </div>
+        <!-- Day-of-week headers -->
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface2);border-bottom:1px solid var(--border)">
+          <div style="padding:8px;text-align:center;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">Пон</div>
+          <div style="padding:8px;text-align:center;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">Вто</div>
+          <div style="padding:8px;text-align:center;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">Сре</div>
+          <div style="padding:8px;text-align:center;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">Чет</div>
+          <div style="padding:8px;text-align:center;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">Пет</div>
+          <div style="padding:8px;text-align:center;font-size:11px;font-weight:600;color:var(--danger);text-transform:uppercase;letter-spacing:.04em">Саб</div>
+          <div style="padding:8px;text-align:center;font-size:11px;font-weight:600;color:var(--danger);text-transform:uppercase;letter-spacing:.04em">Нед</div>
+        </div>
+        <!-- Calendar grid -->
+        <div id="trv-cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);"></div>
+      </div>
+      <!-- Legend -->
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;padding:0 4px">
+        <span style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#1a6b3c;display:inline-block"></span>Годишен одмор (одобрен)</span>
+        <span style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#555;display:inline-block"></span>Одмор (на чекање)</span>
+        <span style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#0e5a7a;display:inline-block"></span>Службено патување</span>
+        <span style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#2d5a3d;display:inline-block"></span>Обука</span>
+        <span style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#7a4f1a;display:inline-block"></span>Конференција</span>
+      </div>
+    </div>
+
+    <!-- LIST VIEW (hidden by default) -->
+    <div id="trv-list-wrap" style="display:none">
+      <div class="card">
+        <div class="card-title" id="trv-list-title">Записи</div>
+        <div id="trv-list"></div>
+      </div>
+    </div>
+
+    <!-- Event detail popup -->
+    <div id="trv-popup" style="display:none;position:fixed;z-index:500;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 8px 32px rgba(0,0,0,.18);padding:16px 20px;min-width:260px;max-width:340px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div id="trv-popup-title" style="font-weight:600;font-size:15px"></div>
+        <button onclick="document.getElementById('trv-popup').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text3);padding:0 0 0 8px">✕</button>
+      </div>
+      <div id="trv-popup-body"></div>
+      <div id="trv-popup-del" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+
+<div id="screen-settings" class="screen" style="display:none">
+  <div class="main-content">
+    <h1 class="page-title">Поставки</h1>
+    <p class="page-sub">Само администраторот може да ги менува овие поставки</p>
+    <div class="card" style="max-width:500px">
+      <div class="set-sec">🏢 Назив на фирма</div>
+      <div class="form-group">
+        <label>Назив на фирмата</label>
+        <input id="set-company" placeholder="Пр. АД Македонски Телеком...">
+      </div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Се прикажува на екранот за најава, во навигацијата и во формуларот.</p>
+
+      <div class="set-sec">👤 Администратор</div>
+      <div class="form-group">
+        <label>Ime и презиме</label>
+        <input id="set-admin-name" placeholder="Ime на администраторот">
+      </div>
+      <div class="form-group">
+        <label>Лозинка на администраторот</label>
+        <div class="pass-wrap">
+          <input type="password" id="set-admin-pass" placeholder="Лозинка">
+          <button class="pass-eye" type="button" onclick="togglePass('set-admin-pass',this)">👁</button>
+        </div>
+      </div>
+
+      <div class="set-sec">🔑 Лозинка за вработени</div>
+      <div class="form-group">
+        <label>Заедничка лозинка за сите вработени</label>
+        <div class="pass-wrap">
+          <input type="password" id="set-emp-pass" placeholder="Лозинка за вработени">
+          <button class="pass-eye" type="button" onclick="togglePass('set-emp-pass',this)">👁</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Важи за сите вработени освен администраторот.</p>
+
+      <div id="set-msg" style="display:none" class="alert"></div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 Зачувај промени</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL REQUEST MODAL -->
+<div id="cancel-req-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border-radius:var(--radius-lg);padding:24px 28px;max-width:460px;width:95%;box-shadow:0 12px 48px rgba(0,0,0,.25)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:16px;font-weight:700;color:var(--danger)">🚫 Поништи барање</div>
+      <button onclick="closeCancelModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3)">✕</button>
+    </div>
+    <div id="cancel-req-info" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:13px"></div>
+    <div style="background:#fff3e0;border:1px solid #ffcc80;border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:12px;color:#e65100">
+      ⚠️ Со поништување, деновите ќе бидат вратени назад во евиденцијата по одобрување од администраторот.
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label>Причина за поништување <span style="color:var(--danger)">*</span></label>
+      <textarea id="cancel-req-reason" rows="3" placeholder="Пр. Одмор се откажува поради итна работна обврска..."></textarea>
+    </div>
+    <div id="cancel-req-error" class="alert alert-danger" style="display:none;margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-danger" onclick="submitCancelRequest()" style="flex:1;justify-content:center">🚫 Поднеси барање за поништување</button>
+      <button class="btn btn-secondary" onclick="closeCancelModal()">Откажи</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT REQUEST MODAL -->
+<div id="edit-req-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border-radius:var(--radius-lg);padding:24px 28px;max-width:520px;width:95%;box-shadow:0 12px 48px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:16px;font-weight:700">✏️ Промени барање</div>
+      <button onclick="closeEditModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3)">✕</button>
+    </div>
+    <div id="edit-req-info" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:13px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-group" style="margin:0">
+        <label id="edit-from-label">Нов почетен датум</label>
+        <input type="date" id="edit-req-from" onchange="calcEditDays()">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label id="edit-to-label">Нов краен датум</label>
+        <input type="date" id="edit-req-to" onchange="calcEditDays()">
+      </div>
+    </div>
+    <div id="edit-days-preview" class="info-box" style="display:none;margin-bottom:12px"></div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Напомена (необавезно)</label>
+      <textarea id="edit-req-note" rows="2" placeholder="Дополнителни информации..."></textarea>
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label>Причина за промена <span style="color:var(--danger)">*</span></label>
+      <textarea id="edit-req-reason" rows="2" placeholder="Пр. Одложување поради болест, промена на работен план..."></textarea>
+    </div>
+    <div id="edit-req-error" class="alert alert-danger" style="display:none;margin-bottom:12px"></div>
+    <div id="edit-changelog-wrap" style="display:none;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">📋 Историја на промени</div>
+      <div id="edit-changelog-list" style="font-size:12px;max-height:140px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);padding:8px"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="submitEditRequest()" style="flex:1;justify-content:center">Поднеси промена</button>
+      <button class="btn btn-secondary" onclick="closeEditModal()">Откажи</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT TRAVEL MODAL (admin only) -->
+<div id="edit-trv-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border-radius:var(--radius-lg);padding:24px 28px;max-width:520px;width:95%;box-shadow:0 12px 48px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:16px;font-weight:700">✏️ Промени запис</div>
+      <button onclick="closeEditTrvModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3)">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Вработен</label>
+      <select id="etrv-emp" style="width:100%"></select>
+    </div>
+    <div class="form-group">
+      <label>Тип</label>
+      <select id="etrv-type" style="width:100%">
+        <option value="travel">Службено патување</option>
+        <option value="training">Обука</option>
+        <option value="conference">Конференција</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>Од датум</label><input type="date" id="etrv-from"></div>
+      <div class="form-group"><label>До датум</label><input type="date" id="etrv-to"></div>
+    </div>
+    <div class="form-group">
+      <label>Опис / Локација</label>
+      <input id="etrv-desc" placeholder="Пр. Белград — состанок...">
+    </div>
+    <div class="form-group">
+      <label>Причина за промена <span style="color:var(--danger)">*</span></label>
+      <textarea id="etrv-reason" rows="2" placeholder="Пр. Промена на датум на патување..."></textarea>
+    </div>
+    <div id="etrv-error" class="alert alert-danger" style="display:none;margin-bottom:12px"></div>
+    <!-- Changelog -->
+    <div id="etrv-changelog-wrap" style="display:none;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">📋 Историја на промени</div>
+      <div id="etrv-changelog-list" style="font-size:12px;max-height:130px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);padding:8px"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="submitEditTravel()" style="flex:1;justify-content:center">💾 Зачувај промена</button>
+      <button class="btn btn-secondary" onclick="closeEditTrvModal()">Откажи</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title"></span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// MACEDONIAN PUBLIC HOLIDAYS (recurring)
+// ═══════════════════════════════════════════
+const MK_HOLIDAYS_TEMPLATE = [
+  {md:"01-01", name:"Нова Година", type:"national"},
+  {md:"01-02", name:"Нова Година (втор ден)", type:"national"},
+  {md:"01-07", name:"Прв ден Božиќ (православен)", type:"religious"},
+  {md:"04-24", name:"Ден на устав на РСМ", type:"national"},
+  {md:"05-01", name:"Ден на трудот", type:"national"},
+  {md:"05-24", name:"Ден на св. Кирил и Методиј", type:"national"},
+  {md:"08-02", name:"Ден на Републиката — Илинден", type:"national"},
+  {md:"09-08", name:"Ден на независноста", type:"national"},
+  {md:"10-11", name:"Ден на народното востание", type:"national"},
+  {md:"10-23", name:"Ден на македонската револуционерна борба", type:"national"},
+  {md:"12-08", name:"Ден на св. Климент Охридски", type:"national"},
+];
+
+// ═══════════════════════════════════════════
+// DATA — JSONBin Cloud База
+// ═══════════════════════════════════════════
+const YEAR = new Date().getFullYear();
+const INITIAL_EMPLOYEES = [
+  "Александар Спасовски","Александар Кириќ","Дејан Стојчевски",
+  "Дестан Прушевиќ","Дејан Јовчевски","Наташа Ц Аврамовски",
+  "Ивица Ристески","Стефан Трајковски","Марјанчо Цацаноски",
+  "Лазе Раманчев","Весна Здравковиќ","Анастасија З Панчевски",
+  "Весна Волнаровска","Катерина Сотировски","Олгица Мицевска",
+  "Јулиана Пандева","Македонка Николовска","Елизабета Зрлевска","Даница Алачка Дукоска"
+];
+const AVATAR_COLORS = ["#2d5a3d","#1a3d6b","#6b3a1a","#3a1a6b","#1a6b3a","#6b1a3a","#4a5a1a","#1a4a5a"];
+
+// ═══════════════════════════════════════════
+// JSONBin.io Cloud База — конфигурација
+// ═══════════════════════════════════════════
+// УПАТСТВО: Одете на https://jsonbin.io → Sign Up (бесплатно)
+// 1. По регистрација, кликнете "Create Bin"
+// 2. Внесете {} и зачувајте — ќе добиете BIN_ID (пр. 6849a1b2ad19ca34f8d7e123)
+// 3. Одете на Account → API Keys → копирајте го Master Key
+// 4. Заменете ги вредностите подолу:
+const JSONBIN_BIN_ID  = "6a27fc07da38895dfe9fd217";
+const JSONBIN_API_KEY = "$2a$10$WyOGTniXX6qFPcF0RUtzeutiOhLIF6HWGCONrnCO3kjcfD8sU19u2";
+
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+let isSaving = false;
+
+function defaultDB(){
+  const employees = INITIAL_EMPLOYEES.map((name,i)=>({
+    id:i+1,name,currentDays:20,prevDays:5,usedCurrent:0,usedPrev:0
+  }));
+  const holidays = {};
+  holidays[YEAR] = MK_HOLIDAYS_TEMPLATE.map((h,i)=>({
+    id:i+1, date:`${YEAR}-${h.md}`, name:h.name, type:h.type
+  }));
+  return {
+    employees, requests:[], holidays,
+    birthdays:[],
+    travels:[],
+    admin:{name:"Марјанчо Цацаноски",password:"admin123"},
+    empPassword:"odm123", company:"Бимек ДОО",
+    nextId:employees.length+1, nextReqId:1, nextHolId:MK_HOLIDAYS_TEMPLATE.length+1,
+    nextBdayId:1, nextTrvId:1
+  };
+}
+
+async function loadDB(){
+  showLoadingOverlay("Се вчитуваат податоците...");
+  if(JSONBIN_BIN_ID==="ВАШBINID" || JSONBIN_API_KEY==="ВАШAPIKEY"){
+    hideLoadingOverlay();
+    showSetupBanner();
+    return defaultDB();
+  }
+  try{
+    const r = await fetch(JSONBIN_URL+"/latest", {
+      headers:{ "X-Master-Key": JSONBIN_API_KEY }
+    });
+    hideLoadingOverlay();
+    if(!r.ok) return defaultDB();
+    const json = await r.json();
+    const rec = json.record;
+    if(!rec || !rec.employees) return defaultDB();
+    return rec;
+  }catch(e){
+    hideLoadingOverlay();
+    return defaultDB();
+  }
+}
+
+async function saveDB(d){
+  if(isSaving) return;
+  if(JSONBIN_BIN_ID==="ВАШBINID" || JSONBIN_API_KEY==="ВАШAPIKEY") return;
+  isSaving = true;
+  try{
+    await fetch(JSONBIN_URL, {
+      method:"PUT",
+      headers:{ "Content-Type":"application/json", "X-Master-Key": JSONBIN_API_KEY },
+      body: JSON.stringify(d)
+    });
+  }catch(e){
+    console.error("Грешка при зачувување:", e);
+  }
+  isSaving = false;
+}
+
+function showSetupBanner(){
+  let b = document.getElementById("setup-banner");
+  if(b) return;
+  b = document.createElement("div");
+  b.id = "setup-banner";
+  b.style.cssText = "position:fixed;bottom:0;left:0;right:0;background:#1a3d6b;color:#fff;padding:14px 20px;z-index:9998;font-family:'IBM Plex Sans',sans-serif;font-size:13px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;";
+  b.innerHTML = `
+    <span style="font-size:18px">⚙️</span>
+    <span><strong>Потребна конфигурација:</strong> Апликацијата работи со default податоци. За постојана база, одете на <strong>jsonbin.io</strong>, регистрирајте се бесплатно, креирајте bin и внесете ги BIN_ID и API_KEY во HTML фајлот (редови 752–753).</span>
+    <a href="https://jsonbin.io" target="_blank" style="background:#fff;color:#1a3d6b;padding:6px 14px;border-radius:6px;font-weight:600;text-decoration:none;white-space:nowrap">Отвори JSONBin →</a>
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;margin-left:auto">✕</button>
+  `;
+  document.body.appendChild(b);
+}
+
+function showLoadingOverlay(msg){
+  let ov = document.getElementById("loading-overlay");
+  if(!ov){
+    ov = document.createElement("div");
+    ov.id = "loading-overlay";
+    ov.style.cssText="position:fixed;inset:0;background:rgba(244,242,238,0.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:'IBM Plex Sans',sans-serif;";
+    ov.innerHTML=`<div style="width:36px;height:36px;border:3px solid #e2ddd6;border-top-color:#2d5a3d;border-radius:50%;animation:spin 0.8s linear infinite"></div><div id="loading-msg" style="font-size:14px;color:#5a554e"></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+    document.body.appendChild(ov);
+  }
+  document.getElementById("loading-msg").textContent = msg || "Момент...";
+  ov.style.display = "flex";
+}
+function hideLoadingOverlay(){
+  const ov = document.getElementById("loading-overlay");
+  if(ov) ov.style.display = "none";
+}
+
+let db = null;
+let currentUser = null;
+let currentFilter = "all";
+let editingEmpId = null;
+let holYear = YEAR;
+
+// ── Иницијализација ──────────────────────────
+async function initApp(){
+  db = await loadDB();
+  buildLoginList();
+  if(db.company) document.getElementById("login-company").textContent=db.company;
+}
+initApp();
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function avatarColor(n){ let h=0; for(let c of n) h=(h+c.charCodeAt(0))%AVATAR_COLORS.length; return AVATAR_COLORS[h]; }
+function initials(n){ return n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase(); }
+function isAdmin(){ return currentUser===db.admin.name; }
+function getEmp(n){ return db.employees.find(e=>e.name===n); }
+function fmtDate(d){ if(!d) return ""; return new Date(d+"T00:00:00").toLocaleDateString("mk-MK"); }
+function fmtDT(d){ if(!d) return ""; return new Date(d).toLocaleString("mk-MK"); }
+
+// Get holiday dates as Set of "YYYY-MM-DD" strings for a given year
+function getHolidaySet(year){
+  const list = db.holidays[year] || [];
+  return new Set(list.map(h=>h.date));
+}
+
+// Get birthday dates as Set of "MM-DD" strings (year-agnostic)
+function getBirthdayMDSet(){
+  if(!db.birthdays) return new Set();
+  return new Set((db.birthdays).map(b=>b.date.slice(5))); // "MM-DD"
+}
+
+// Get approved travel/training dates for a specific employee as Set of "YYYY-MM-DD"
+function getEmpTravelSet(empName){
+  if(!db.travels) return new Set();
+  const set = new Set();
+  db.travels.forEach(t=>{
+    if(t.empName!==empName) return;
+    const from=new Date(t.from+"T00:00:00");
+    const to=new Date((t.to||t.from)+"T00:00:00");
+    let d=new Date(from);
+    while(d<=to){ set.add(d.toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
+  });
+  return set;
+}
+
+// Count working days excluding: weekends, public holidays, birthdays, employee's travel/training days
+function workDays(from, to, empName){
+  if(!from||!to) return 0;
+  let count=0;
+  const d=new Date(from+"T00:00:00"), end=new Date(to+"T00:00:00");
+  // collect holiday sets for all years in range
+  const years=new Set();
+  let tmp=new Date(from+"T00:00:00");
+  while(tmp<=end){ years.add(tmp.getFullYear()); tmp.setDate(tmp.getDate()+1); }
+  const holSets={};
+  years.forEach(y=>holSets[y]=getHolidaySet(y));
+  const bdayMD=getBirthdayMDSet();
+  const travelSet=empName?getEmpTravelSet(empName):new Set();
+
+  let cur=new Date(d);
+  while(cur<=end){
+    const dow=cur.getDay();
+    const ds=cur.toISOString().slice(0,10);
+    const md=ds.slice(5); // "MM-DD"
+    if(dow!==0 && dow!==6
+      && !holSets[cur.getFullYear()].has(ds)  // not a public holiday
+      && !bdayMD.has(md)                       // not a birthday
+      && !travelSet.has(ds)                    // not a travel/training day
+    ) count++;
+    cur.setDate(cur.getDate()+1);
+  }
+  return count;
+}
+
+// Get holidays that fall within a date range (weekdays only)
+function holidaysInRange(from, to){
+  if(!from||!to) return [];
+  const result=[];
+  const d=new Date(from+"T00:00:00"), end=new Date(to+"T00:00:00");
+  const years=new Set();
+  let tmp=new Date(from+"T00:00:00");
+  while(tmp<=end){ years.add(tmp.getFullYear()); tmp.setDate(tmp.getDate()+1); }
+  years.forEach(y=>{
+    (db.holidays[y]||[]).forEach(h=>{
+      const hd=new Date(h.date+"T00:00:00");
+      if(hd>=d && hd<=end && hd.getDay()!==0 && hd.getDay()!==6) result.push(h);
+    });
+  });
+  return result.sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+// Get birthdays that fall within a date range (weekdays only)
+function birthdaysInRange(from, to){
+  if(!from||!to||!db.birthdays) return [];
+  const result=[];
+  const d=new Date(from+"T00:00:00"), end=new Date(to+"T00:00:00");
+  let cur=new Date(d);
+  while(cur<=end){
+    const md=cur.toISOString().slice(5,10);
+    const dow=cur.getDay();
+    if(dow!==0&&dow!==6){
+      const b=db.birthdays.find(x=>x.date.slice(5)===md);
+      if(b) result.push({...b, actualDate:cur.toISOString().slice(0,10)});
+    }
+    cur.setDate(cur.getDate()+1);
+  }
+  return result;
+}
+
+// Get travel/training days for an employee within a date range (weekdays only)
+function travelsInRange(from, to, empName){
+  if(!from||!to||!db.travels) return [];
+  const travelSet=getEmpTravelSet(empName);
+  const result=[];
+  let cur=new Date(from+"T00:00:00"), end=new Date(to+"T00:00:00");
+  while(cur<=end){
+    const ds=cur.toISOString().slice(0,10);
+    const dow=cur.getDay();
+    if(dow!==0&&dow!==6&&travelSet.has(ds)) result.push(ds);
+    cur.setDate(cur.getDate()+1);
+  }
+  return result;
+}
+
+function empRemaining(e){ return Math.max(0,e.prevDays-e.usedPrev)+Math.max(0,e.currentDays-e.usedCurrent); }
+
+function togglePass(inputId,btn){
+  const inp=document.getElementById(inputId);
+  inp.type=inp.type==="password"?"text":"password";
+  btn.textContent=inp.type==="password"?"👁":"🙈";
+}
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+function buildLoginList(){
+  const dl=document.getElementById("login-name-list");
+  if(!dl) return;
+  dl.innerHTML='';
+  const adm=document.createElement("option"); adm.value=db.admin.name; dl.appendChild(adm);
+  db.employees.forEach(e=>{
+    const o=document.createElement("option"); o.value=e.name; dl.appendChild(o);
+  });
+}
+
+function doLogin(){
+  const name=document.getElementById("login-name").value.trim();
+  const pass=document.getElementById("login-pass").value;
+  const err=document.getElementById("login-error");
+  err.style.display="none";
+  if(!name){ err.textContent="Изберете вработен."; err.style.display="block"; return; }
+  if(name===db.admin.name && pass===db.admin.password){ doEnter(name); return; }
+  const emp=getEmp(name);
+  if(emp && name!==db.admin.name && pass===db.empPassword){ doEnter(name); return; }
+  err.textContent="Погрешна лозинка."; err.style.display="block";
+}
+
+function doEnter(name){
+  currentUser=name;
+  document.getElementById("login-pass").value="";
+  document.getElementById("nav-avatar").style.background=avatarColor(name);
+  document.getElementById("nav-avatar").textContent=initials(name);
+  document.getElementById("nav-username").textContent=name;
+  document.getElementById("nav-admin-tag").style.display=isAdmin()?"inline-flex":"none";
+  document.querySelectorAll(".admin-only").forEach(el=>el.style.display=isAdmin()?"inline-flex":"none");
+  document.getElementById("nav-company-name").textContent=db.company||"Евиденција на одмори";
+  document.getElementById("navbar").classList.add("visible");
+  document.getElementById("screen-login").classList.remove("active");
+  document.getElementById("screen-login").style.display="none";
+  navTo("dashboard");
+}
+
+function logout(){
+  currentUser=null;
+  document.getElementById("navbar").classList.remove("visible");
+  document.getElementById("login-pass").value="";
+  document.getElementById("login-name").value="";
+  document.getElementById("login-error").style.display="none";
+  document.querySelectorAll(".screen").forEach(s=>{s.style.display="none";s.classList.remove("active");});
+  document.getElementById("screen-login").style.display="flex";
+  document.getElementById("screen-login").classList.add("active");
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+const ADMIN_PAGES=["employees","holidays","settings"];
+function navTo(page){
+  if(ADMIN_PAGES.includes(page)&&!isAdmin()) return;
+  document.querySelectorAll(".screen").forEach(s=>{s.style.display="none";s.classList.remove("active");});
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  const sc=document.getElementById("screen-"+page); if(!sc) return;
+  sc.style.display="block"; sc.classList.add("active");
+  const nb=document.querySelector(`[data-nav="${page}"]`); if(nb) nb.classList.add("active");
+  if(page==="dashboard") renderDashboard();
+  if(page==="employees"&&isAdmin()) renderEmployees();
+  if(page==="requests") renderRequests();
+  if(page==="newrequest") initNewRequest();
+  if(page==="holidays"&&isAdmin()) renderHolidays();
+  if(page==="birthdays") renderBirthdays();
+  if(page==="travels") renderTravels();
+  if(page==="settings"&&isAdmin()) initSettings();
+  updateBadge();
+}
+
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navTo(b.dataset.nav)));
+document.querySelectorAll(".filter-btn").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".filter-btn").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); currentFilter=b.dataset.filter; renderRequests();
+}));
+
+function updateBadge(){
+  const old=document.getElementById("req-badge"); if(old) old.remove();
+  const pending=db.requests.filter(r=>r.status==="pending"||r.status==="pending_edit"||r.status==="pending_cancel").length;
+  if(isAdmin()&&pending>0){
+    const b=document.createElement("span"); b.className="badge"; b.id="req-badge"; b.textContent=pending;
+    document.getElementById("nav-requests").appendChild(b);
+  }
+}
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard(){
+  const emp=getEmp(currentUser); if(!emp) return;
+  document.getElementById("dash-name").textContent=emp.name;
+  document.getElementById("dash-role").textContent=(isAdmin()?"Администратор":"Вработен")+" · "+YEAR;
+  const prevRem=Math.max(0,emp.prevDays-emp.usedPrev);
+  const currRem=Math.max(0,emp.currentDays-emp.usedCurrent);
+  const totalRem=prevRem+currRem;
+  const used=emp.usedPrev+emp.usedCurrent;
+  const holCount=(db.holidays[YEAR]||[]).length;
+  const bdayUpcoming=(db.birthdays||[]).filter(b=>getDaysUntilBirthday(b.date)<=7).length;
+  document.getElementById("dash-stats").innerHTML=`
+    <div class="stat-card orange"><div class="stat-label">Претходна година</div><div class="stat-val font-mono">${prevRem}</div><div class="stat-sub">/ ${emp.prevDays} дена · Искор: ${emp.usedPrev}</div></div>
+    <div class="stat-card blue"><div class="stat-label">Тековна (${YEAR})</div><div class="stat-val font-mono">${currRem}</div><div class="stat-sub">/ ${emp.currentDays} дена · Искор: ${emp.usedCurrent}</div></div>
+    <div class="stat-card green"><div class="stat-label">Вкупно преостанато</div><div class="stat-val font-mono">${totalRem}</div><div class="stat-sub">/ ${emp.prevDays+emp.currentDays} дена вкупно</div></div>
+    <div class="stat-card purple"><div class="stat-label">Неработни денови ${YEAR}</div><div class="stat-val font-mono">${holCount}</div><div class="stat-sub">државни и верски празници</div></div>
+    ${bdayUpcoming>0?`<div class="stat-card" style="background:var(--birthday-light);border-color:#f0c0a0;cursor:pointer" onclick="navTo('birthdays')"><div class="stat-label" style="color:var(--birthday)">🎂 Родендени (7 дена)</div><div class="stat-val font-mono" style="color:var(--birthday)">${bdayUpcoming}</div><div class="stat-sub">претстојни родендени</div></div>`:""}`;
+
+  const myReqs=db.requests.filter(r=>r.employeeName===currentUser).slice().reverse();
+  document.getElementById("dash-requests").innerHTML=myReqs.length===0
+    ?'<div class="empty"><div class="empty-icon">📭</div>Немате поднесено барања.</div>'
+    :myReqs.map(r=>reqCardHTML(r,false)).join("");
+  if(isAdmin()){
+    document.getElementById("admin-table-card").style.display="block";
+    document.getElementById("admin-emp-table").innerHTML=db.employees.map(e=>{
+      const rem=empRemaining(e);
+      return `<tr>
+        <td><div class="flex items-center gap-8"><div class="avatar" style="background:${avatarColor(e.name)};width:26px;height:26px;font-size:10px">${initials(e.name)}</div>${e.name}</div></td>
+        <td class="font-mono">${e.prevDays}</td><td class="font-mono text-danger">${e.usedPrev}</td>
+        <td class="font-mono">${e.currentDays}</td><td class="font-mono text-danger">${e.usedCurrent}</td>
+        <td class="font-mono fw-600" style="color:${rem>0?'var(--success)':'var(--danger)'}">${rem}</td>
+      </tr>`;
+    }).join("");
+  } else {
+    document.getElementById("admin-table-card").style.display="none";
+  }
+}
+
+// ═══════════════════════════════════════════
+// EMPLOYEES
+// ═══════════════════════════════════════════
+function renderEmployees(){
+  if(!isAdmin()) return;
+  document.getElementById("emp-count").textContent=db.employees.length;
+  document.getElementById("emp-table-body").innerHTML=db.employees.map(e=>{
+    const rem=empRemaining(e);
+    if(editingEmpId===e.id) return `<tr style="background:var(--info-light)">
+      <td class="fw-600">${e.name}</td>
+      <td><input class="inline-input" id="edit-prev" type="number" value="${e.prevDays}" min="0"></td>
+      <td><input class="inline-input" id="edit-usedprev" type="number" value="${e.usedPrev}" min="0"></td>
+      <td><input class="inline-input" id="edit-curr" type="number" value="${e.currentDays}" min="0"></td>
+      <td><input class="inline-input" id="edit-usedcurr" type="number" value="${e.usedCurrent}" min="0"></td>
+      <td class="fw-600 font-mono" style="color:${rem>0?'var(--success)':'var(--danger)'}">${rem}</td>
+      <td>
+        <button class="btn btn-success" style="padding:4px 10px;font-size:12px" onclick="saveEdit(${e.id})">✓ Зачувај</button>
+        <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px;margin-left:4px" onclick="cancelEdit()">Откажи</button>
+      </td></tr>`;
+    return `<tr>
+      <td><div class="flex items-center gap-8"><div class="avatar" style="background:${avatarColor(e.name)};width:26px;height:26px;font-size:10px">${initials(e.name)}</div><span class="fw-600">${e.name}</span></div></td>
+      <td class="font-mono">${e.prevDays}</td><td class="font-mono text-danger">${e.usedPrev}</td>
+      <td class="font-mono">${e.currentDays}</td><td class="font-mono text-danger">${e.usedCurrent}</td>
+      <td class="font-mono fw-600" style="color:${rem>0?'var(--success)':'var(--danger)'}">${rem}</td>
+      <td>
+        <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px" onclick="startEdit(${e.id})">Уреди</button>
+        <button class="btn btn-danger" style="padding:4px 10px;font-size:12px;margin-left:4px" onclick="delEmployee(${e.id})">Избриши</button>
+      </td></tr>`;
+  }).join("");
+}
+
+async function addEmployee(){
+  if(!isAdmin()) return;
+  const name=document.getElementById("new-emp-name").value.trim();
+  const curr=parseInt(document.getElementById("new-emp-curr").value)||0;
+  const prev=parseInt(document.getElementById("new-emp-prev").value)||0;
+  const errEl=document.getElementById("add-emp-error");
+  if(!name){ errEl.textContent="Внесете ime и презиме."; errEl.style.display="block"; return; }
+  if(db.employees.find(e=>e.name===name)){ errEl.textContent="Вработениот веќе постои."; errEl.style.display="block"; return; }
+  errEl.style.display="none";
+  db.employees.push({id:db.nextId++,name,currentDays:curr,prevDays:prev,usedCurrent:0,usedPrev:0});
+  await saveDB(db); document.getElementById("new-emp-name").value="";
+  document.getElementById("new-emp-curr").value="20"; document.getElementById("new-emp-prev").value="0";
+  buildLoginList(); renderEmployees();
+}
+
+async function delEmployee(id){
+  if(!isAdmin()) return;
+  const e=db.employees.find(x=>x.id===id); if(!e) return;
+  if(!confirm(`Бришење:\n"${e.name}"\n\nДали сте сигурни?`)) return;
+  db.employees=db.employees.filter(x=>x.id!==id);
+  await saveDB(db); buildLoginList(); renderEmployees();
+}
+
+function startEdit(id){ if(!isAdmin()) return; editingEmpId=id; renderEmployees(); }
+function cancelEdit(){ editingEmpId=null; renderEmployees(); }
+async function saveEdit(id){
+  if(!isAdmin()) return;
+  db.employees=db.employees.map(e=>e.id===id?{...e,
+    prevDays:parseInt(document.getElementById("edit-prev").value)||0,
+    usedPrev:parseInt(document.getElementById("edit-usedprev").value)||0,
+    currentDays:parseInt(document.getElementById("edit-curr").value)||0,
+    usedCurrent:parseInt(document.getElementById("edit-usedcurr").value)||0
+  }:e);
+  await saveDB(db); editingEmpId=null; renderEmployees();
+}
+
+// ═══════════════════════════════════════════
+// HOLIDAYS
+// ═══════════════════════════════════════════
+const HOL_TYPE_LABELS = {national:"Државен", religious:"Верски", other:"Друго"};
+const HOL_TYPE_COLORS = {national:"var(--accent)", religious:"var(--warn)", other:"var(--info)"};
+
+function renderHolidays(){
+  if(!isAdmin()) return;
+  // build year tabs: current year ±2
+  const years=[YEAR-1, YEAR, YEAR+1, YEAR+2];
+  if(!years.includes(holYear)) holYear=YEAR;
+  document.getElementById("hol-year-tabs").innerHTML=years.map(y=>
+    `<button class="cal-year-btn${y===holYear?' active':''}" onclick="setHolYear(${y})">${y}</button>`
+  ).join("");
+  // set date input default
+  const di=document.getElementById("hol-date");
+  if(!di.value) di.value=`${holYear}-01-01`;
+  // render list
+  const list=(db.holidays[holYear]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById("hol-list-title").textContent=`Неработни денови — ${holYear} (${list.length} вкупно)`;
+  if(list.length===0){
+    document.getElementById("hol-list").innerHTML='<div class="empty"><div class="empty-icon">📭</div>Нема внесени неработни денови за '+holYear+'.<br><small>Користете го копчето „Вчитај македонски празници" за брзо додавање.</small></div>';
+    return;
+  }
+  document.getElementById("hol-list").innerHTML=list.map(h=>{
+    const dObj=new Date(h.date+"T00:00:00");
+    const dayNames=["Недела","Понеделник","Вторник","Среда","Четврток","Петок","Сабота"];
+    const isWeekend=dObj.getDay()===0||dObj.getDay()===6;
+    return `<div class="hol-item">
+      <span class="hol-date">${fmtDate(h.date)}</span>
+      <span style="font-size:11px;color:var(--text3);min-width:72px">${dayNames[dObj.getDay()]}${isWeekend?' <span style="color:var(--danger);font-size:10px">(викенд)</span>':''}</span>
+      <span class="hol-name">${h.name}</span>
+      <span class="hol-tag" style="background:none;border-color:${HOL_TYPE_COLORS[h.type]};color:${HOL_TYPE_COLORS[h.type]}">${HOL_TYPE_LABELS[h.type]||h.type}</span>
+      <button class="btn btn-danger" style="padding:3px 9px;font-size:11px" onclick="delHoliday(${h.id})">Избриши</button>
+    </div>`;
+  }).join("");
+}
+
+function setHolYear(y){
+  holYear=y;
+  document.getElementById("hol-date").value=`${y}-01-01`;
+  document.getElementById("hol-error").style.display="none";
+  renderHolidays();
+}
+
+async function addHoliday(){
+  if(!isAdmin()) return;
+  const date=document.getElementById("hol-date").value;
+  const name=document.getElementById("hol-name").value.trim();
+  const type=document.getElementById("hol-type").value;
+  const errEl=document.getElementById("hol-error");
+  if(!date){ errEl.textContent="Изберете датум."; errEl.style.display="block"; return; }
+  if(!name){ errEl.textContent="Внесете назив на празникот."; errEl.style.display="block"; return; }
+  const y=parseInt(date.slice(0,4));
+  if(!db.holidays[y]) db.holidays[y]=[];
+  if(db.holidays[y].find(h=>h.date===date)){
+    errEl.textContent="Овој датум веќе е внесен."; errEl.style.display="block"; return;
+  }
+  errEl.style.display="none";
+  db.holidays[y].push({id:db.nextHolId++,date,name,type});
+  holYear=y;
+  await saveDB(db);
+  document.getElementById("hol-name").value="";
+  renderHolidays();
+}
+
+async function delHoliday(id){
+  if(!isAdmin()) return;
+  if(!confirm("Дали сте сигурни дека сакате да го избришете овој неработен ден?")) return;
+  Object.keys(db.holidays).forEach(y=>{
+    db.holidays[y]=db.holidays[y].filter(h=>h.id!==id);
+  });
+  await saveDB(db); renderHolidays();
+}
+
+async function loadMKHolidays(){
+  if(!isAdmin()) return;
+  if(!db.holidays[holYear]) db.holidays[holYear]=[];
+  let added=0;
+  MK_HOLIDAYS_TEMPLATE.forEach(h=>{
+    const date=`${holYear}-${h.md}`;
+    if(!db.holidays[holYear].find(x=>x.date===date)){
+      db.holidays[holYear].push({id:db.nextHolId++,date,name:h.name,type:h.type});
+      added++;
+    }
+  });
+  await saveDB(db);
+  if(added===0) alert("Сите македонски државни празници за "+holYear+" веќе се внесени.");
+  renderHolidays();
+}
+
+// ═══════════════════════════════════════════
+// REQUESTS
+// ═══════════════════════════════════════════
+function reqCardHTML(r, showActions){
+  const labels={
+    pending:"Чека одобрување",
+    approved:"Одобрено",
+    rejected:"Одбиено",
+    cancelled:"Поништено",
+    pending_edit:"⟳ Промена — чека одобрување",
+    pending_cancel:"🚫 Поништување — чека одобрување"
+  };
+  const tagColors={
+    pending:"tag-pending", approved:"tag-approved", rejected:"tag-rejected",
+    cancelled:"tag-rejected", pending_edit:"tag-pending", pending_cancel:"tag-pending"
+  };
+
+  // Admin approve/reject actions — for both pending_edit and pending_cancel
+  let actions="";
+  if(showActions && isAdmin() && (r.status==="pending"||r.status==="pending_edit"||r.status==="pending_cancel")){
+    actions=`<div class="req-actions">
+      <button class="btn btn-success" style="padding:5px 11px;font-size:12px" onclick="decide(${r.id},'approved')">✓ Одобри</button>
+      <button class="btn btn-danger" style="padding:5px 11px;font-size:12px" onclick="decide(${r.id},'rejected')">✕ Одбиј</button>
+    </div>`;
+  }
+
+  // Edit button — owner, only when not already cancelled or pending cancel
+  const canEdit = r.employeeName===currentUser
+    && (r.status==="pending"||r.status==="approved"||r.status==="pending_edit");
+  const editBtn = canEdit
+    ? `<button class="btn btn-secondary" style="padding:5px 11px;font-size:12px;margin-top:4px" onclick="openEditModal(${r.id})">✏️ Промени барање</button>`
+    : "";
+
+  // Cancel button — owner, only on approved requests
+  const canCancel = r.employeeName===currentUser && r.status==="approved";
+  const cancelBtn = canCancel
+    ? `<button class="btn btn-danger" style="padding:5px 11px;font-size:12px;margin-top:4px;background:transparent;color:var(--danger);border-color:var(--danger)" onclick="openCancelModal(${r.id})">🚫 Поништи барање</button>`
+    : "";
+
+  const empInfo=isAdmin()?`<span style="font-size:12px;color:var(--text2);margin-right:6px">👤 ${r.employeeName}</span>`:"";
+  const holInfo=r.holidaysInRange&&r.holidaysInRange.length>0
+    ?`<div style="font-size:11px;color:var(--holiday);margin-top:2px">🗓 Вклучува ${r.holidaysInRange.length} неработн${r.holidaysInRange.length===1?'и ден':'и дена'} (не се одбиваат): ${r.holidaysInRange.map(h=>h.name).join(", ")}</div>`:"";
+
+  // Pending-edit diff banner
+  let editBanner="";
+  if(r.status==="pending_edit" && r.changeLog && r.changeLog.length>0){
+    const last=r.changeLog[r.changeLog.length-1];
+    if(!last.cancelRequest){
+      editBanner=`<div style="background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:8px 12px;margin-top:6px;font-size:12px">
+        <div style="font-weight:600;color:#b45309;margin-bottom:4px">⟳ Барање за промена — чека одобрување</div>
+        ${last.oldFrom?`<div style="color:var(--text2)">Стари датуми: <s>${fmtDate(last.oldFrom)} – ${fmtDate(last.oldTo)}</s>${last.oldDays?` (${last.oldDays} ден)`:""}</div>`:""}
+        <div style="color:var(--text)">Нови датуми: <b>${fmtDate(last.newFrom)} – ${fmtDate(last.newTo)}</b>${last.newDays?` (${last.newDays} ден)`:""}</div>
+        ${last.reason?`<div style="color:var(--text3);margin-top:3px">Причина: ${last.reason}</div>`:""}
+        <div style="color:var(--text3);font-size:11px;margin-top:2px">Поднесено: ${fmtDT(last.changedAt)}</div>
+      </div>`;
+    }
+  }
+
+  // Pending-cancel banner
+  let cancelBanner="";
+  if(r.status==="pending_cancel" && r.cancelRequest){
+    cancelBanner=`<div style="background:#fdecea;border:1px solid #f5c6c2;border-radius:6px;padding:8px 12px;margin-top:6px;font-size:12px">
+      <div style="font-weight:600;color:var(--danger);margin-bottom:4px">🚫 Барање за поништување — чека одобрување</div>
+      <div style="color:var(--text2)">Период: ${fmtDate(r.from)} – ${fmtDate(r.to)} · ${r.days} работни дена</div>
+      ${r.cancelRequest.reason?`<div style="color:var(--text3);margin-top:3px">Причина: ${r.cancelRequest.reason}</div>`:""}
+      <div style="color:var(--text3);font-size:11px;margin-top:2px">Поднесено: ${fmtDT(r.cancelRequest.requestedAt)} · ${r.cancelRequest.requestedBy}</div>
+    </div>`;
+  }
+
+  // Cancelled info
+  let cancelledInfo="";
+  if(r.status==="cancelled" && r.cancelRequest){
+    cancelledInfo=`<div style="font-size:11px;color:var(--text3);margin-top:4px">
+      Поништено на ${fmtDT(r.cancelRequest.decidedAt||r.cancelRequest.requestedAt)}
+      ${r.cancelRequest.reason?` · Причина: ${r.cancelRequest.reason}`:""}
+    </div>`;
+  }
+
+  // Changelog
+  let changelogHtml="";
+  if(r.changeLog && r.changeLog.length>0){
+    const entries=r.changeLog.map(c=>`
+      <div style="padding:5px 0;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2)">
+        <span style="font-weight:600;color:var(--text)">${fmtDT(c.changedAt)}</span> · ${c.changedBy}
+        ${c.oldFrom?`<span style="margin-left:6px"><s>${fmtDate(c.oldFrom)}–${fmtDate(c.oldTo)}</s> → <b>${fmtDate(c.newFrom)}–${fmtDate(c.newTo)}</b></span>`:""}
+        ${c.reason?`<div style="color:var(--text3)">Причина: ${c.reason}</div>`:""}
+        ${c.decision?`<div style="color:${c.decision==='approved'?'var(--success)':'var(--danger)'};font-weight:600">${c.decision==='approved'?'✓ Одобрено':'✕ Одбиено'} од ${c.decidedBy} · ${fmtDT(c.decidedAt)}</div>`:""}
+      </div>`).join("");
+    changelogHtml=`<details style="margin-top:6px">
+      <summary style="font-size:11px;color:var(--text3);cursor:pointer;user-select:none">📋 Историја на промени (${r.changeLog.length})</summary>
+      <div style="margin-top:6px;padding:0 4px">${entries}</div>
+    </details>`;
+  }
+
+  return `<div class="req-card${r.status==='cancelled'?' req-card-cancelled':''}">
+    <div class="req-info">
+      <div class="flex items-center" style="flex-wrap:wrap;gap:8px;margin-bottom:3px">${empInfo}<span class="req-type">${r.type}</span><span class="tag ${tagColors[r.status]||'tag-pending'}">${labels[r.status]||r.status}</span></div>
+      ${r.type==="Годишен одмор"&&r.from?`<div class="req-detail">Период: ${fmtDate(r.from)} – ${fmtDate(r.to)} · <b>${r.days} работни дена</b></div>`:""}
+      ${r.type!=="Годишен одмор"&&r.from?`<div class="req-detail">Датум: ${fmtDate(r.from)}${r.to&&r.to!==r.from?" – "+fmtDate(r.to):""}</div>`:""}
+      ${holInfo}
+      ${r.note?`<div class="req-note">📝 ${r.note}</div>`:""}
+      <div class="req-meta">Поднесено: ${fmtDT(r.createdAt)}${r.decidedAt?" · Одлучено: "+fmtDT(r.decidedAt):""}</div>
+      ${cancelledInfo}
+      ${editBanner}${cancelBanner}
+      ${changelogHtml}
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${editBtn}${cancelBtn}</div>
+    </div>${actions}
+  </div>`;
+}
+
+function renderRequests(){
+  if(isAdmin()){
+    document.getElementById("req-title").textContent="Сите барања";
+    document.getElementById("req-sub").textContent="Преглед и одлучување по барања";
+  } else {
+    document.getElementById("req-title").textContent="Моите барања";
+    document.getElementById("req-sub").textContent="Преглед на Вашите поднесени барања";
+  }
+  let list=isAdmin()?db.requests:db.requests.filter(r=>r.employeeName===currentUser);
+  if(currentFilter!=="all") list=list.filter(r=>r.status===currentFilter);
+  list=list.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const el=document.getElementById("req-list");
+  el.innerHTML=list.length===0
+    ?'<div class="empty"><div class="empty-icon">📭</div>Нема барања за прикажување.</div>'
+    :list.map(r=>reqCardHTML(r,true)).join("");
+}
+
+// ─── DAY ACCOUNTING HELPERS ─────────────────
+// Deduct days: first from prev year remainder, then from current year.
+// Returns a snapshot {fromPrev, fromCurrent} so we know exactly where they came from.
+function deductDays(empName, days){
+  let snapshot={fromPrev:0, fromCurrent:0};
+  db.employees=db.employees.map(e=>{
+    if(e.name!==empName) return e;
+    let rem=days;
+    let usedPrev=e.usedPrev, usedCurrent=e.usedCurrent;
+    const prevRem=e.prevDays-usedPrev;
+    if(prevRem>0){ const take=Math.min(rem,prevRem); usedPrev+=take; rem-=take; snapshot.fromPrev=take; }
+    if(rem>0){ usedCurrent+=rem; snapshot.fromCurrent=rem; }
+    return {...e,usedPrev,usedCurrent};
+  });
+  return snapshot;
+}
+
+// Restore days exactly as recorded in snapshot {fromPrev, fromCurrent}
+function restoreDays(empName, snapshot){
+  if(!snapshot) return;
+  db.employees=db.employees.map(e=>{
+    if(e.name!==empName) return e;
+    return {
+      ...e,
+      usedPrev:   Math.max(0, e.usedPrev   - (snapshot.fromPrev||0)),
+      usedCurrent:Math.max(0, e.usedCurrent - (snapshot.fromCurrent||0))
+    };
+  });
+}
+// ────────────────────────────────────────────
+
+async function decide(reqId, decision){
+  if(!isAdmin()) return;
+  const req=db.requests.find(r=>r.id===reqId); if(!req) return;
+  const last=req.changeLog&&req.changeLog.length>0
+    ? req.changeLog[req.changeLog.length-1] : null;
+
+  if(req.status==="pending_cancel"){
+    if(decision==="approved"){
+      // Restore days exactly as they were deducted, using the snapshot
+      if(req.type==="Годишен одмор") restoreDays(req.employeeName, req.daySnapshot);
+      req.daySnapshot=null;
+      if(req.cancelRequest){
+        req.cancelRequest.decidedAt=new Date().toISOString();
+        req.cancelRequest.decidedBy=db.admin.name;
+        req.cancelRequest.decision="approved";
+      }
+      db.requests=db.requests.map(r=>r.id===reqId
+        ?{...req, status:"cancelled", decidedAt:new Date().toISOString()}
+        :r);
+    } else {
+      // Rejected cancel — keep as approved, clear pending_cancel
+      if(req.cancelRequest){
+        req.cancelRequest.decidedAt=new Date().toISOString();
+        req.cancelRequest.decidedBy=db.admin.name;
+        req.cancelRequest.decision="rejected";
+      }
+      db.requests=db.requests.map(r=>r.id===reqId
+        ?{...req, status:"approved", decidedAt:req.decidedAt}
+        :r);
+    }
+    await saveDB(db); renderRequests(); updateBadge();
+    return;
+  } else if(req.status==="pending_edit"){
+    if(decision==="approved"){
+      // Old days were already restored (via snapshot) when edit was submitted.
+      // Now deduct the new days and save new snapshot.
+      if(req.type==="Годишен одмор" && last){
+        const snap=deductDays(req.employeeName, last.newDays||0);
+        last.newDaySnapshot=snap;
+      }
+      if(last){
+        req.from=last.newFrom; req.to=last.newTo;
+        if(last.newDays!=null) req.days=last.newDays;
+        if(last.newNote!==undefined) req.note=last.newNote;
+        if(last.newHols!==undefined) req.holidaysInRange=last.newHols;
+        req.daySnapshot=last.newDaySnapshot||null;
+      }
+    } else {
+      // Rejected — old days were freed on submit; put them back using old snapshot from changelog
+      if(req.type==="Годишен одмор" && last){
+        const oldSnap = last.oldDaySnapshot || null;
+        if(oldSnap){
+          // Re-deduct exactly the same fields that were freed
+          db.employees=db.employees.map(e=>{
+            if(e.name!==req.employeeName) return e;
+            return {
+              ...e,
+              usedPrev:   e.usedPrev   + (oldSnap.fromPrev||0),
+              usedCurrent:e.usedCurrent + (oldSnap.fromCurrent||0)
+            };
+          });
+          req.daySnapshot=oldSnap;
+        } else {
+          // Fallback: no snapshot recorded, re-deduct normally
+          const snap=deductDays(req.employeeName, last.oldDays||0);
+          req.daySnapshot=snap;
+        }
+      }
+      if(last){ req.from=last.oldFrom; req.to=last.oldTo; req.days=last.oldDays; }
+    }
+    if(last){ last.decision=decision; last.decidedBy=db.admin.name; last.decidedAt=new Date().toISOString(); }
+
+  } else if(req.status==="pending"){
+    // Days already deducted on submission.
+    // Rejection → restore via snapshot.
+    if(decision==="rejected" && req.type==="Годишен одмор"){
+      restoreDays(req.employeeName, req.daySnapshot);
+      req.daySnapshot=null;
+    }
+  }
+
+  db.requests=db.requests.map(r=>r.id===reqId
+    ?{...req, status:decision, decidedAt:new Date().toISOString()}
+    :r);
+  await saveDB(db); renderRequests(); updateBadge();
+}
+
+// ═══════════════════════════════════════════
+// CANCEL REQUEST
+// ═══════════════════════════════════════════
+let cancellingReqId = null;
+
+function openCancelModal(reqId){
+  const r=db.requests.find(x=>x.id===reqId); if(!r||r.status!=="approved") return;
+  cancellingReqId=reqId;
+  document.getElementById("cancel-req-info").innerHTML=`
+    <div style="font-weight:600;margin-bottom:4px">${r.type}</div>
+    <div style="color:var(--text2)">Период: ${fmtDate(r.from)} – ${fmtDate(r.to)} · <b>${r.days} работни дена</b></div>
+    ${r.daySnapshot?`<div style="font-size:11px;color:var(--text3);margin-top:2px">
+      Ќе се вратат: ${r.daySnapshot.fromPrev||0} ден(а) во претходна година + ${r.daySnapshot.fromCurrent||0} ден(а) во тековна година
+    </div>`:""}`;
+  document.getElementById("cancel-req-reason").value="";
+  document.getElementById("cancel-req-error").style.display="none";
+  document.getElementById("cancel-req-modal").style.display="flex";
+}
+
+function closeCancelModal(){
+  document.getElementById("cancel-req-modal").style.display="none";
+  cancellingReqId=null;
+}
+
+async function submitCancelRequest(){
+  const r=db.requests.find(x=>x.id===cancellingReqId); if(!r) return;
+  const reason=document.getElementById("cancel-req-reason").value.trim();
+  const errEl=document.getElementById("cancel-req-error");
+  errEl.style.display="none";
+  if(!reason){ errEl.textContent="Внесете причина за поништување."; errEl.style.display="block"; return; }
+
+  db.requests=db.requests.map(x=>x.id===cancellingReqId
+    ?{...r, status:"pending_cancel",
+       cancelRequest:{requestedBy:currentUser, requestedAt:new Date().toISOString(), reason}}
+    :x);
+  await saveDB(db);
+  closeCancelModal();
+  updateBadge();
+  renderRequests();
+  showModal("Барањето е поднесено!",
+    `<div class="alert alert-success">✅ Барањето за поништување е поднесено до администраторот.</div>
+     <p style="font-size:13px;color:var(--text2)">По одобрување, ${r.days} работни дена ќе бидат вратени назад во Вашата евиденција.</p>`,
+    [{label:"Кон барањата", cls:"btn-primary", action:()=>{closeModal();navTo("requests");}}]
+  );
+}
+
+// ═══════════════════════════════════════════
+// EDIT REQUEST
+// ═══════════════════════════════════════════
+let editingReqId = null;
+
+function openEditModal(reqId){
+  const r=db.requests.find(x=>x.id===reqId); if(!r) return;
+  editingReqId=reqId;
+
+  // Info block
+  const lbl={from:"Нов почетен датум",to:"Нов краен датум"};
+  if(r.type==="Боледување"){lbl.from="Нов почеток";lbl.to="Нов крај (необавезно)";}
+  else if(r.type==="Обука"||r.type==="Службено патување"){lbl.from="Нов датум на поаѓање";lbl.to="Нов датум на враќање";}
+  document.getElementById("edit-from-label").textContent=lbl.from;
+  document.getElementById("edit-to-label").textContent=lbl.to;
+
+  document.getElementById("edit-req-info").innerHTML=`
+    <div style="font-weight:600;margin-bottom:4px">${r.type} · <span style="color:var(--text3);font-size:12px">Тековен статус: ${r.status==="pending_edit"?"Чека одобрување на промена":r.status==="approved"?"Одобрено":"Чека одобрување"}</span></div>
+    ${r.from?`<div style="color:var(--text2)">Тековен период: ${fmtDate(r.from)}${r.to&&r.to!==r.from?" – "+fmtDate(r.to):""}${r.days?" · "+r.days+" работни дена":""}</div>`:""}
+    ${r.note?`<div style="color:var(--text3);font-size:12px">Напомена: ${r.note}</div>`:""}`;
+
+  document.getElementById("edit-req-from").value=r.from||"";
+  document.getElementById("edit-req-to").value=r.to||"";
+  document.getElementById("edit-req-note").value=r.note||"";
+  document.getElementById("edit-req-reason").value="";
+  document.getElementById("edit-req-error").style.display="none";
+  document.getElementById("edit-days-preview").style.display="none";
+
+  // Show changelog if exists
+  const clWrap=document.getElementById("edit-changelog-wrap");
+  const clList=document.getElementById("edit-changelog-list");
+  if(r.changeLog&&r.changeLog.length>0){
+    clWrap.style.display="block";
+    clList.innerHTML=r.changeLog.map(c=>`
+      <div style="padding:5px 0;border-bottom:1px solid var(--border)">
+        <div style="font-weight:600;color:var(--text);font-size:12px">${fmtDT(c.changedAt)} · ${c.changedBy}</div>
+        ${c.oldFrom?`<div style="color:var(--text2);font-size:11px"><s>${fmtDate(c.oldFrom)} – ${fmtDate(c.oldTo)}</s> → <b>${fmtDate(c.newFrom)} – ${fmtDate(c.newTo)}</b>${c.newDays?" ("+c.newDays+" ден)":""}</div>`:""}
+        ${c.reason?`<div style="color:var(--text3);font-size:11px">Причина: ${c.reason}</div>`:""}
+        ${c.decision?`<div style="font-size:11px;color:${c.decision==='approved'?'var(--success)':'var(--danger)'}">→ ${c.decision==='approved'?'✓ Одобрено':'✕ Одбиено'} од ${c.decidedBy||''} · ${fmtDT(c.decidedAt)}</div>`:`<div style="font-size:11px;color:var(--warn)">→ Чека одобрување...</div>`}
+      </div>`).join("");
+  } else { clWrap.style.display="none"; }
+
+  const modal=document.getElementById("edit-req-modal");
+  modal.style.display="flex";
+}
+
+function closeEditModal(){
+  document.getElementById("edit-req-modal").style.display="none";
+  editingReqId=null;
+}
+
+function calcEditDays(){
+  const r=db.requests.find(x=>x.id===editingReqId); if(!r||r.type!=="Годишен одмор") return;
+  const from=document.getElementById("edit-req-from").value;
+  const to=document.getElementById("edit-req-to").value;
+  const preview=document.getElementById("edit-days-preview");
+  if(from&&to){
+    const d=workDays(from,to,r.employeeName);
+    const emp=getEmp(r.employeeName);
+    if(!emp){ preview.style.display="none"; return; }
+    const beingFreed = (r.status==="pending"||r.status==="approved") ? (r.days||0) : 0;
+    const rem = empRemaining(emp) + beingFreed;
+    preview.style.display="block";
+    preview.innerHTML=`Нови работни денови: <b>${d}</b> &nbsp;·&nbsp; Расположиви по промена: <b>${rem}</b> ${d>rem?'<span style="color:var(--danger);font-weight:600">⚠ Недоволно денови!</span>':"<span style='color:var(--success)'>✓</span>"}`;
+  } else { preview.style.display="none"; }
+}
+
+async function submitEditRequest(){
+  const r=db.requests.find(x=>x.id===editingReqId); if(!r) return;
+  const newFrom=document.getElementById("edit-req-from").value;
+  const newTo=document.getElementById("edit-req-to").value||newFrom;
+  const newNote=document.getElementById("edit-req-note").value.trim();
+  const reason=document.getElementById("edit-req-reason").value.trim();
+  const errEl=document.getElementById("edit-req-error");
+  errEl.style.display="none";
+
+  if(!newFrom){ errEl.textContent="Внесете датум."; errEl.style.display="block"; return; }
+  if(!reason){ errEl.textContent="Внесете причина за промената."; errEl.style.display="block"; return; }
+
+  let newDays=r.days, newHols=r.holidaysInRange;
+  if(r.type==="Годишен одмор"){
+    newDays=workDays(newFrom,newTo,r.employeeName);
+    newHols=holidaysInRange(newFrom,newTo);
+    if(newDays<=0){ errEl.textContent="Изберете валидни датуми."; errEl.style.display="block"; return; }
+    const emp=getEmp(r.employeeName);
+    const beingFreed = (r.status==="pending"||r.status==="approved") ? (r.days||0) : 0;
+    const rem = emp ? empRemaining(emp) + beingFreed : 0;
+    if(newDays>rem){ errEl.textContent=`Недоволно денови. Расположиви: ${rem} работни дена.`; errEl.style.display="block"; return; }
+  }
+
+  // Restore the days that were deducted for this request, using the stored snapshot
+  // so they go back exactly to the fields they came from (prev year or current year).
+  const wasDeducted = (r.status==="pending"||r.status==="approved") && r.type==="Годишен одмор";
+  if(wasDeducted) restoreDays(r.employeeName, r.daySnapshot);
+
+  if(!r.changeLog) r.changeLog=[];
+  r.changeLog.push({
+    changedAt:new Date().toISOString(),
+    changedBy:currentUser,
+    wasDeducted,
+    oldDaySnapshot: r.daySnapshot,          // saved so rejection can re-deduct correctly
+    oldFrom:r.from, oldTo:r.to, oldDays:r.days,
+    newFrom, newTo, newDays, newNote, newHols,
+    reason
+  });
+
+  // Status goes to pending_edit — waits for admin approval
+  db.requests=db.requests.map(x=>x.id===editingReqId?{...r,status:"pending_edit",decidedAt:null}:x);
+  await saveDB(db);
+  closeEditModal();
+  updateBadge();
+  renderRequests();
+  showModal("Промената е поднесена!",
+    `<div class="alert alert-success">✅ Вашата промена е поднесена до администраторот. Ќе биде применета по одобрување.</div>
+     <p style="font-size:13px;color:var(--text2)">Нов период: <b>${fmtDate(newFrom)} – ${fmtDate(newTo)}</b>${r.type==="Годишен одмор"?` · <b>${newDays} работни дена</b>`:""}</p>`,
+    [{label:"Кон барањата",cls:"btn-primary",action:()=>{closeModal();navTo("requests");}}]
+  );
+}
+
+// ═══════════════════════════════════════════
+// NEW REQUEST
+// ═══════════════════════════════════════════
+function initNewRequest(){
+  document.getElementById("req-type").value="Годишен одмор";
+  document.getElementById("req-from").value="";
+  document.getElementById("req-to").value="";
+  document.getElementById("req-note").value="";
+  document.getElementById("req-error").style.display="none";
+  document.getElementById("days-preview").style.display="none";
+  document.getElementById("holidays-preview").style.display="none";
+  updateReqForm();
+}
+
+function updateReqForm(){
+  const t=document.getElementById("req-type").value;
+  const lbl={from:"Од датум",to:"До датум"};
+  if(t==="Боледување"){lbl.from="Почеток";lbl.to="Крај (необавезно)";}
+  else if(t==="Обука"){lbl.from="Датум на обука";lbl.to="До датум (необавезно)";}
+  else if(t==="Службено патување"){lbl.from="Датум на поаѓање";lbl.to="Датум на враќање (необавезно)";}
+  else if(t==="Оправдано отсуство"){lbl.from="Датум";lbl.to="До датум (необавезно)";}
+  document.getElementById("req-from-label").textContent=lbl.from;
+  document.getElementById("req-to-label").textContent=lbl.to;
+  calcDays();
+}
+
+function calcDays(){
+  const t=document.getElementById("req-type").value;
+  const from=document.getElementById("req-from").value;
+  const to=document.getElementById("req-to").value;
+  const preview=document.getElementById("days-preview");
+  const holPreview=document.getElementById("holidays-preview");
+  if(t==="Годишен одмор"&&from&&to){
+    const d=workDays(from,to,currentUser);
+    const emp=getEmp(currentUser);
+    const rem=emp?empRemaining(emp):0;
+    const hols=holidaysInRange(from,to);
+    const bdays=birthdaysInRange(from,to);
+    const trvs=travelsInRange(from,to,currentUser);
+    preview.style.display="block";
+    preview.innerHTML=`Работни денови за одмор: <b>${d}</b> &nbsp;·&nbsp; Ваши преостанати: <b>${rem}</b> дена ${d>rem?'<span style="color:var(--danger);font-weight:600">⚠ Недоволно денови!</span>':""}`;
+    const excl=[];
+    if(hols.length>0) excl.push(`🗓 <b>${hols.length} неработн${hols.length===1?'и ден':'и дена'}</b>: ${hols.map(h=>h.name).join(", ")}`);
+    if(bdays.length>0) excl.push(`🎂 <b>${bdays.length} роденден${bdays.length===1?'':'и'}</b>: ${bdays.map(b=>b.empName).join(", ")}`);
+    if(trvs.length>0) excl.push(`✈ <b>${trvs.length} ден${trvs.length===1?'':'а'} патување/обука</b>`);
+    if(excl.length>0){
+      holPreview.style.display="block";
+      holPreview.innerHTML=`Не се одбиваат од одморот:<br>`+excl.map(e=>`&nbsp;&nbsp;· ${e}`).join("<br>");
+    } else { holPreview.style.display="none"; }
+  } else { preview.style.display="none"; holPreview.style.display="none"; }
+}
+
+async function submitRequest(){
+  const type=document.getElementById("req-type").value;
+  const from=document.getElementById("req-from").value;
+  const to=document.getElementById("req-to").value||from;
+  const note=document.getElementById("req-note").value.trim();
+  const errEl=document.getElementById("req-error");
+  errEl.style.display="none";
+  if(!from){ errEl.textContent="Внесете датум."; errEl.style.display="block"; return; }
+  let days=0, hols=[];
+  if(type==="Годишен одмор"){
+    days=workDays(from,to,currentUser);
+    hols=holidaysInRange(from,to);
+    if(days<=0){ errEl.textContent="Изберете валидни датуми."; errEl.style.display="block"; return; }
+    const emp=getEmp(currentUser);
+    const rem=empRemaining(emp);
+    if(days>rem){ errEl.textContent=`Немате доволно денови. Преостанато: ${rem} работни дена.`; errEl.style.display="block"; return; }
+  }
+  // Deduct days immediately; save snapshot so we know exactly where they came from
+  let daySnapshot=null;
+  if(type==="Годишен одмор") daySnapshot=deductDays(currentUser, days);
+  const req={
+    id:db.nextReqId++, employeeName:currentUser, type, from, to, days,
+    holidaysInRange:hols, note, status:"pending", createdAt:new Date().toISOString(),
+    daySnapshot
+  };
+  db.requests.push(req); await saveDB(db); updateBadge();
+  const holMsg=hols.length>0?`<div style="margin-top:8px;padding:8px 12px;background:var(--holiday-light);border-radius:6px;font-size:12px;color:var(--holiday)">🗓 Вклучува ${hols.length} неработн${hols.length===1?'и ден':'и дена'} кои <b>не се одбиваат</b> од одморот.</div>`:"";
+  showModal("Барањето е поднесено!",
+    `<div class="alert alert-success">✅ Вашето барање за <b>${type}</b> е поднесено до администраторот <b>${db.admin.name}</b>.</div>
+     ${type==="Годишен одмор"?`<p style="font-size:13px;color:var(--text2)">Период: ${fmtDate(from)} – ${fmtDate(to)} · <b>${days} работни дена</b></p>${holMsg}`:""}`,
+    [{label:"Кон барањата",cls:"btn-primary",action:()=>{closeModal();navTo("requests");}},
+     {label:"Назад",cls:"btn-secondary",action:()=>{closeModal();initNewRequest();}}]
+  );
+}
+
+// ═══════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════
+function initSettings(){
+  if(!isAdmin()) return;
+  document.getElementById("set-company").value=db.company||"";
+  document.getElementById("set-admin-name").value=db.admin.name;
+  document.getElementById("set-admin-pass").value=db.admin.password;
+  document.getElementById("set-emp-pass").value=db.empPassword||"odm123";
+  document.getElementById("set-msg").style.display="none";
+}
+
+async function saveSettings(){
+  if(!isAdmin()) return;
+  const company=document.getElementById("set-company").value.trim();
+  const name=document.getElementById("set-admin-name").value.trim();
+  const pass=document.getElementById("set-admin-pass").value.trim();
+  const empPass=document.getElementById("set-emp-pass").value.trim();
+  const msgEl=document.getElementById("set-msg");
+  if(!name||!pass||!empPass){ msgEl.className="alert alert-danger"; msgEl.textContent="Полнете ги сите задолжителни полиња."; msgEl.style.display="block"; return; }
+  const oldName=db.admin.name;
+  db.employees=db.employees.map(e=>e.name===oldName?{...e,name}:e);
+  db.requests=db.requests.map(r=>r.employeeName===oldName?{...r,employeeName:name}:r);
+  db.admin={name,password:pass}; db.empPassword=empPass; db.company=company;
+  if(currentUser===oldName) currentUser=name;
+  await saveDB(db);
+  document.getElementById("nav-username").textContent=currentUser;
+  document.getElementById("nav-company-name").textContent=company||"Евиденција на одмори";
+  document.getElementById("login-company").textContent=company;
+  buildLoginList();
+  msgEl.className="alert alert-success"; msgEl.textContent="✓ Поставките се зачувани!"; msgEl.style.display="block";
+  setTimeout(()=>msgEl.style.display="none",3000);
+}
+
+// ═══════════════════════════════════════════
+// BIRTHDAYS
+// ═══════════════════════════════════════════
+let bdayNotifGranted = false;
+
+function requestBdayNotif(){
+  if(!("Notification" in window)) return;
+  Notification.requestPermission().then(p=>{
+    bdayNotifGranted = p==="granted";
+    document.getElementById("bday-notif-bar").style.display="none";
+    if(bdayNotifGranted) scheduleBdayCheck();
+  });
+}
+
+function scheduleBdayCheck(){
+  checkTodayBirthdays();
+}
+
+function checkTodayBirthdays(){
+  if(!db||!db.birthdays) return;
+  const today = new Date();
+  const mm = String(today.getMonth()+1).padStart(2,"0");
+  const dd = String(today.getDate()).padStart(2,"0");
+  const todayMD = `${mm}-${dd}`;
+  db.birthdays.forEach(b=>{
+    const bmd = b.date.slice(5); // MM-DD
+    if(bmd===todayMD){
+      if(bdayNotifGranted){
+        new Notification("🎂 Роденден!", {body:`Денес е роденденот на ${b.empName}! Среќен роденден!`, icon:""});
+      }
+    }
+  });
+}
+
+function getDaysUntilBirthday(dateStr){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const md = dateStr.slice(5);
+  const [m,d] = md.split("-").map(Number);
+  let next = new Date(today.getFullYear(), m-1, d);
+  if(next < today) next = new Date(today.getFullYear()+1, m-1, d);
+  return Math.round((next-today)/(1000*60*60*24));
+}
+
+function getAge(dateStr){
+  const today = new Date();
+  const birth = new Date(dateStr);
+  let age = today.getFullYear()-birth.getFullYear();
+  const m = today.getMonth()-birth.getMonth();
+  if(m<0||(m===0&&today.getDate()<birth.getDate())) age--;
+  return age;
+}
+
+function renderBirthdays(){
+  if(!db.birthdays) db.birthdays=[];
+
+  // Notification bar
+  const notifBar = document.getElementById("bday-notif-bar");
+  if("Notification" in window && Notification.permission==="default"){
+    notifBar.style.display="block";
+  } else if(Notification.permission==="granted"){
+    bdayNotifGranted=true; notifBar.style.display="none";
+    scheduleBdayCheck();
+  } else { notifBar.style.display="none"; }
+
+  // admin add card
+  const addCard = document.getElementById("bday-add-card");
+  addCard.style.display = isAdmin()?"block":"none";
+
+  // Fill employee select
+  const sel = document.getElementById("bday-emp-sel");
+  sel.innerHTML = db.employees.map(e=>`<option value="${e.name}">${e.name}</option>`).join("");
+
+  // Upcoming birthdays (next 30 days)
+  const upcomingEl = document.getElementById("bday-upcoming");
+  const upcoming = (db.birthdays||[])
+    .map(b=>({...b, daysLeft:getDaysUntilBirthday(b.date)}))
+    .filter(b=>b.daysLeft<=30)
+    .sort((a,b)=>a.daysLeft-b.daysLeft);
+
+  if(upcoming.length>0){
+    upcomingEl.innerHTML=`<div style="background:var(--birthday-light);border:1px solid #f0c0a0;border-radius:var(--radius);padding:12px 16px;margin-bottom:4px">
+      <div style="font-weight:600;color:var(--birthday);margin-bottom:8px">🎂 Претстојни родендени (следните 30 дена)</div>
+      ${upcoming.map(b=>{
+        const isToday=b.daysLeft===0;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #f0c8b0${isToday?';font-weight:600':''}">
+          <span style="font-size:18px">${isToday?"🎉":"🎂"}</span>
+          <span style="flex:1;color:var(--birthday)">${b.empName}</span>
+          <span style="font-size:12px;color:var(--text2)">${fmtDate(b.date.slice(5,10)===(new Date().toISOString().slice(5,10))?"":"").replace("NaN","") || b.date.slice(5).split("-").reverse().join(".")}.${b.date.slice(0,4)}</span>
+          <span style="font-size:12px;background:var(--birthday);color:white;padding:2px 8px;border-radius:20px">${isToday?"Денес! 🎉":b.daysLeft===1?"Утре":b.daysLeft+" дена"}</span>
+        </div>`;
+      }).join("")}
+    </div>`;
+  } else {
+    upcomingEl.innerHTML="";
+  }
+
+  // Full list sorted by MM-DD
+  const list = (db.birthdays||[]).slice().sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
+  document.getElementById("bday-list-title").textContent=`Родендени (${list.length} вкупно)`;
+  if(list.length===0){
+    document.getElementById("bday-list").innerHTML='<div class="empty"><div class="empty-icon">🎂</div>Нема внесени родендени.</div>';
+    return;
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const mm = String(today.getMonth()+1).padStart(2,"0");
+  const dd = String(today.getDate()).padStart(2,"0");
+  const todayMD = `${mm}-${dd}`;
+
+  document.getElementById("bday-list").innerHTML=list.map(b=>{
+    const bmd = b.date.slice(5);
+    const isToday = bmd===todayMD;
+    const dLeft = getDaysUntilBirthday(b.date);
+    const age = getAge(b.date);
+    const [bY,bM,bD] = b.date.split("-");
+    const displayDate = `${bD}.${bM}.${bY}`;
+    return `<div class="hol-item" style="${isToday?'background:var(--birthday-light);border-color:#f0c0a0;':''}" >
+      <span style="font-size:20px">${isToday?"🎉":"🎂"}</span>
+      <span class="hol-date" style="color:var(--birthday)">${displayDate}</span>
+      <span class="hol-name fw-600">${b.empName}</span>
+      <span style="font-size:12px;color:var(--text3)">${age} год.</span>
+      <span class="hol-tag" style="background:var(--birthday-light);color:var(--birthday);border-color:#f0c0a0">${isToday?"🎉 Денес!":dLeft+"д."}</span>
+      ${isAdmin()?`<button class="btn btn-danger" style="padding:3px 9px;font-size:11px" onclick="delBirthday(${b.id})">Избриши</button>`:""}
+    </div>`;
+  }).join("");
+}
+
+async function addBirthday(){
+  if(!isAdmin()) return;
+  const empName = document.getElementById("bday-emp-sel").value;
+  const date = document.getElementById("bday-date").value;
+  const errEl = document.getElementById("bday-error");
+  if(!date){ errEl.textContent="Изберете датум."; errEl.style.display="block"; return; }
+  if(!db.birthdays) db.birthdays=[];
+  if(db.birthdays.find(b=>b.empName===empName)){ errEl.textContent="Роденденот на овој вработен веќе е внесен."; errEl.style.display="block"; return; }
+  errEl.style.display="none";
+  db.birthdays.push({id:(db.nextBdayId||1),empName,date});
+  db.nextBdayId=(db.nextBdayId||1)+1;
+  await saveDB(db);
+  renderBirthdays();
+}
+
+async function delBirthday(id){
+  if(!isAdmin()) return;
+  if(!confirm("Дали сте сигурни?")) return;
+  db.birthdays=db.birthdays.filter(b=>b.id!==id);
+  await saveDB(db); renderBirthdays();
+}
+
+// ═══════════════════════════════════════════
+// TRAVELS & TRAININGS — CALENDAR VIEW
+// ═══════════════════════════════════════════
+let trvFilter = "all";
+let trvView = "cal"; // "cal" | "list"
+let trvCalYear = new Date().getFullYear();
+let trvCalMonth = new Date().getMonth(); // 0-based
+
+const TRV_LABELS = {travel:"Службено патување", training:"Обука", conference:"Конференција"};
+const TRV_COLORS_HEX = {travel:"#0e5a7a", training:"#2d5a3d", conference:"#7a4f1a"};
+const TRV_BG_HEX = {travel:"#e8f4fa", training:"#eaf3ec", conference:"#fdf3e7"};
+const TRV_ICONS = {travel:"✈", training:"📚", conference:"🎤"};
+
+function setTrvFilter(f, btn){
+  trvFilter=f;
+  document.querySelectorAll("[data-trv-filter]").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  if(trvView==="cal") renderTrvCalendar(); else renderTrvList();
+}
+
+function setTrvView(v){
+  trvView=v;
+  document.getElementById("trv-cal-wrap").style.display=v==="cal"?"block":"none";
+  document.getElementById("trv-list-wrap").style.display=v==="list"?"block":"none";
+  document.getElementById("trv-view-cal").style.fontWeight=v==="cal"?"600":"400";
+  document.getElementById("trv-view-list").style.fontWeight=v==="list"?"600":"400";
+  if(v==="cal") renderTrvCalendar(); else renderTrvList();
+}
+
+function trvCalMove(dir){
+  trvCalMonth+=dir;
+  if(trvCalMonth>11){trvCalMonth=0;trvCalYear++;}
+  if(trvCalMonth<0){trvCalMonth=11;trvCalYear--;}
+  renderTrvCalendar();
+}
+
+function trvFilteredList(){
+  if(!db.travels) return [];
+  return db.travels.filter(t=>trvFilter==="all"||t.type===trvFilter);
+}
+
+function renderTrvCalendar(){
+  const MK_MONTHS=["Јануари","Февруари","Март","Април","Мај","Јуни","Јули","Август","Септември","Октомври","Ноември","Декември"];
+  document.getElementById("trv-cal-title").textContent=`${MK_MONTHS[trvCalMonth]} ${trvCalYear}`;
+
+  const firstDay=new Date(trvCalYear, trvCalMonth, 1);
+  const lastDay=new Date(trvCalYear, trvCalMonth+1, 0);
+  const totalDays=lastDay.getDate();
+  // Monday-based: 0=Mon…6=Sun
+  let startDow=(firstDay.getDay()+6)%7;
+
+  const travels=trvFilteredList();
+  const today=new Date(); today.setHours(0,0,0,0);
+
+  // Build dayMap for travels/trainings
+  const dayMap={};
+  travels.forEach(t=>{
+    const from=new Date(t.from+"T00:00:00");
+    const to=new Date((t.to||t.from)+"T00:00:00");
+    let d=new Date(from);
+    while(d<=to){
+      const key=d.toISOString().slice(0,10);
+      if(!dayMap[key]) dayMap[key]=[];
+      dayMap[key].push({kind:"travel",...t});
+      d.setDate(d.getDate()+1);
+    }
+  });
+
+  // Add approved vacation requests to dayMap
+  (db.requests||[]).filter(r=>r.type==="Годишен одмор"&&(r.status==="approved"||r.status==="pending"||r.status==="pending_edit")&&r.from).forEach(r=>{
+    const from=new Date(r.from+"T00:00:00");
+    const to=new Date((r.to||r.from)+"T00:00:00");
+    let d=new Date(from);
+    while(d<=to){
+      const key=d.toISOString().slice(0,10);
+      if(!dayMap[key]) dayMap[key]=[];
+      dayMap[key].push({kind:"vacation", id:r.id, empName:r.employeeName, from:r.from, to:r.to, status:r.status});
+      d.setDate(d.getDate()+1);
+    }
+  });
+
+  let cells="";
+  // Empty cells before first day
+  for(let i=0;i<startDow;i++) cells+=`<div style="min-height:90px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface2)"></div>`;
+
+  for(let day=1;day<=totalDays;day++){
+    const dateStr=`${trvCalYear}-${String(trvCalMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    const events=dayMap[dateStr]||[];
+    const dObj=new Date(dateStr+"T00:00:00");
+    const isToday=dObj.getTime()===today.getTime();
+    const isWeekend=dObj.getDay()===0||dObj.getDay()===6;
+    const col=(startDow+day-1)%7;
+    const isLastCol=col===6;
+
+    const evHtml=events.slice(0,4).map((ev)=>{
+      if(ev.kind==="vacation"){
+        const isStart=dateStr===ev.from;
+        const statusColor=ev.status==="approved"?"#1a6b3c":ev.status==="pending_edit"?"#b45309":"#555";
+        const label=isStart?`<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block">🏖 ${ev.empName.split(" ")[0]}</span>`:"";
+        return `<div style="background:${statusColor};color:white;border-radius:3px;font-size:10.5px;padding:2px 5px;margin-bottom:2px;overflow:hidden;opacity:0.85">${label}&nbsp;</div>`;
+      }
+      const isStart=dateStr===ev.from;
+      const label=isStart?`<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block">${TRV_ICONS[ev.type]} ${ev.empName.split(" ")[0]}</span>`:"";
+      return `<div onclick="showTrvPopup(${ev.id},event)" style="cursor:pointer;background:${TRV_COLORS_HEX[ev.type]};color:white;border-radius:3px;font-size:10.5px;padding:2px 5px;margin-bottom:2px;overflow:hidden">${label}&nbsp;</div>`;
+    }).join("");
+    const moreHtml=events.length>3?`<div style="font-size:10px;color:var(--text3);padding:0 4px">+${events.length-3} уште</div>`:"";
+
+    cells+=`<div style="min-height:90px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:${isWeekend?"var(--surface2)":"var(--surface)"};position:relative;vertical-align:top;padding:2px">
+      <div style="font-size:12px;font-weight:${isToday?"700":"400"};color:${isToday?"white":isWeekend?"var(--text3)":"var(--text)"};${isToday?"background:var(--accent);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin:2px auto 3px":""};padding:${isToday?"":"2px 4px"};">${day}</div>
+      <div style="padding:0 2px">${evHtml}${moreHtml}</div>
+    </div>`;
+  }
+  // Fill remaining cells
+  const totalCells=Math.ceil((startDow+totalDays)/7)*7;
+  for(let i=startDow+totalDays;i<totalCells;i++) cells+=`<div style="min-height:90px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface2)"></div>`;
+
+  document.getElementById("trv-cal-grid").innerHTML=cells;
+}
+
+function showTrvPopup(id, evt){
+  evt.stopPropagation();
+  const t=db.travels.find(x=>x.id===id); if(!t) return;
+  const popup=document.getElementById("trv-popup");
+  document.getElementById("trv-popup-title").innerHTML=`${TRV_ICONS[t.type]} ${TRV_LABELS[t.type]}`;
+  document.getElementById("trv-popup-title").style.color=TRV_COLORS_HEX[t.type];
+  document.getElementById("trv-popup-body").innerHTML=`
+    <div style="font-size:13px;margin-bottom:6px"><b>${t.empName}</b></div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:4px">📅 ${fmtDate(t.from)}${t.to&&t.to!==t.from?" — "+fmtDate(t.to):""}</div>
+    ${t.desc?`<div style="font-size:12px;color:var(--text3)">📍 ${t.desc}</div>`:""}`;
+  document.getElementById("trv-popup-del").innerHTML=isAdmin()
+    ?`<div style="display:flex;gap:6px">
+        <button class="btn btn-secondary" style="padding:5px 12px;font-size:12px;flex:1;justify-content:center" onclick="openEditTrvModal(${t.id})">✏️ Промени</button>
+        <button class="btn btn-danger" style="padding:5px 12px;font-size:12px;flex:1;justify-content:center" onclick="delTravel(${t.id})">🗑 Избриши</button>
+      </div>`
+    :"";  // Position near click
+  const x=Math.min(evt.clientX, window.innerWidth-360);
+  const y=Math.min(evt.clientY+10, window.innerHeight-260);
+  popup.style.left=x+"px"; popup.style.top=y+"px";
+  popup.style.display="block";
+}
+document.addEventListener("click",()=>{ const p=document.getElementById("trv-popup"); if(p) p.style.display="none"; });
+
+function renderTrvList(){
+  let list=trvFilteredList().slice().sort((a,b)=>b.from.localeCompare(a.from));
+  document.getElementById("trv-list-title").textContent=`Записи (${list.length})`;
+  if(list.length===0){
+    document.getElementById("trv-list").innerHTML='<div class="empty"><div class="empty-icon">✈</div>Нема записи за прикажување.</div>';
+    return;
+  }
+  document.getElementById("trv-list").innerHTML=list.map(t=>`
+    <div class="hol-item" style="border-left:3px solid ${TRV_COLORS_HEX[t.type]||'var(--border)'}">
+      <span style="font-size:18px">${TRV_ICONS[t.type]||"📋"}</span>
+      <span class="hol-date" style="color:${TRV_COLORS_HEX[t.type]};min-width:110px">${fmtDate(t.from)}${t.to&&t.to!==t.from?" – "+fmtDate(t.to):""}</span>
+      <span class="hol-name"><span class="fw-600">${t.empName}</span>${t.desc?`<span style="color:var(--text3);font-size:12px"> · ${t.desc}</span>`:""}</span>
+      <span class="hol-tag" style="background:${TRV_BG_HEX[t.type]};color:${TRV_COLORS_HEX[t.type]};border-color:${TRV_COLORS_HEX[t.type]}">${TRV_LABELS[t.type]||t.type}</span>
+      ${isAdmin()?`
+        <button class="btn btn-secondary" style="padding:3px 9px;font-size:11px" onclick="openEditTrvModal(${t.id})">✏️</button>
+        <button class="btn btn-danger" style="padding:3px 9px;font-size:11px" onclick="delTravel(${t.id})">🗑</button>`:""}
+    </div>`).join("");
+}
+
+function renderTravels(){
+  if(!db.travels) db.travels=[];
+  // Admin add card
+  const addCard=document.getElementById("trv-add-card");
+  if(addCard) addCard.style.display=isAdmin()?"block":"none";
+  // Fill employee select (admin only)
+  if(isAdmin()){
+    const sel=document.getElementById("trv-emp-sel");
+    if(sel) sel.innerHTML=db.employees.map(e=>`<option value="${e.name}">${e.name}</option>`).join("");
+  }
+  // Default to calendar view
+  setTrvView(trvView);
+}
+
+async function addTravel(){
+  if(!isAdmin()) return;
+  const empName=document.getElementById("trv-emp-sel").value;
+  const type=document.getElementById("trv-type").value;
+  const from=document.getElementById("trv-from").value;
+  const to=document.getElementById("trv-to").value||from;
+  const desc=document.getElementById("trv-desc").value.trim();
+  const errEl=document.getElementById("trv-error");
+  if(!from){ errEl.textContent="Внесете датум."; errEl.style.display="block"; return; }
+  errEl.style.display="none";
+  if(!db.travels) db.travels=[];
+  db.travels.push({id:(db.nextTrvId||1),empName,type,from,to,desc,createdAt:new Date().toISOString()});
+  db.nextTrvId=(db.nextTrvId||1)+1;
+  await saveDB(db);
+  document.getElementById("trv-from").value="";
+  document.getElementById("trv-to").value="";
+  document.getElementById("trv-desc").value="";
+  // Jump calendar to that month
+  const d=new Date(from+"T00:00:00");
+  trvCalYear=d.getFullYear(); trvCalMonth=d.getMonth();
+  renderTravels();
+}
+
+async function delTravel(id){
+  if(!isAdmin()) return;
+  document.getElementById("trv-popup").style.display="none";
+  if(!confirm("Дали сте сигурни?")) return;
+  db.travels=db.travels.filter(t=>t.id!==id);
+  await saveDB(db); renderTravels();
+}
+
+// ─── EDIT TRAVEL ───────────────────────────
+let editingTrvId = null;
+
+function openEditTrvModal(id){
+  if(!isAdmin()) return;
+  const t=db.travels.find(x=>x.id===id); if(!t) return;
+  editingTrvId=id;
+  document.getElementById("trv-popup").style.display="none";
+
+  // Fill employees
+  const sel=document.getElementById("etrv-emp");
+  sel.innerHTML=db.employees.map(e=>`<option value="${e.name}"${e.name===t.empName?" selected":""}>${e.name}</option>`).join("");
+  document.getElementById("etrv-type").value=t.type;
+  document.getElementById("etrv-from").value=t.from;
+  document.getElementById("etrv-to").value=t.to||t.from;
+  document.getElementById("etrv-desc").value=t.desc||"";
+  document.getElementById("etrv-reason").value="";
+  document.getElementById("etrv-error").style.display="none";
+
+  // Changelog
+  const clWrap=document.getElementById("etrv-changelog-wrap");
+  const clList=document.getElementById("etrv-changelog-list");
+  if(t.changeLog&&t.changeLog.length>0){
+    clWrap.style.display="block";
+    clList.innerHTML=t.changeLog.map(c=>`
+      <div style="padding:5px 0;border-bottom:1px solid var(--border)">
+        <div style="font-weight:600;color:var(--text);font-size:12px">${fmtDT(c.changedAt)} · ${c.changedBy}</div>
+        <div style="color:var(--text2);font-size:11px">
+          ${c.oldType!==c.newType?`Тип: <s>${TRV_LABELS[c.oldType]}</s> → <b>${TRV_LABELS[c.newType]}</b> &nbsp;`:``}
+          ${c.oldFrom?`Датуми: <s>${fmtDate(c.oldFrom)}–${fmtDate(c.oldTo)}</s> → <b>${fmtDate(c.newFrom)}–${fmtDate(c.newTo)}</b>`:``}
+        </div>
+        ${c.reason?`<div style="color:var(--text3);font-size:11px">Причина: ${c.reason}</div>`:""}
+      </div>`).join("");
+  } else { clWrap.style.display="none"; }
+
+  document.getElementById("edit-trv-modal").style.display="flex";
+}
+
+function closeEditTrvModal(){
+  document.getElementById("edit-trv-modal").style.display="none";
+  editingTrvId=null;
+}
+
+async function submitEditTravel(){
+  if(!isAdmin()) return;
+  const t=db.travels.find(x=>x.id===editingTrvId); if(!t) return;
+  const reason=document.getElementById("etrv-reason").value.trim();
+  const errEl=document.getElementById("etrv-error");
+  errEl.style.display="none";
+  if(!reason){ errEl.textContent="Внесете причина за промената."; errEl.style.display="block"; return; }
+
+  const newEmp=document.getElementById("etrv-emp").value;
+  const newType=document.getElementById("etrv-type").value;
+  const newFrom=document.getElementById("etrv-from").value;
+  const newTo=document.getElementById("etrv-to").value||newFrom;
+  const newDesc=document.getElementById("etrv-desc").value.trim();
+  if(!newFrom){ errEl.textContent="Внесете датум."; errEl.style.display="block"; return; }
+
+  if(!t.changeLog) t.changeLog=[];
+  t.changeLog.push({
+    changedAt:new Date().toISOString(),
+    changedBy:db.admin.name,
+    oldEmp:t.empName, newEmp,
+    oldType:t.type, newType,
+    oldFrom:t.from, oldTo:t.to,
+    newFrom, newTo,
+    oldDesc:t.desc, newDesc,
+    reason
+  });
+
+  db.travels=db.travels.map(x=>x.id===editingTrvId
+    ?{...t, empName:newEmp, type:newType, from:newFrom, to:newTo, desc:newDesc}
+    :x);
+  await saveDB(db);
+  closeEditTrvModal();
+  // Refresh calendar month to new dates
+  const d=new Date(newFrom+"T00:00:00");
+  trvCalYear=d.getFullYear(); trvCalMonth=d.getMonth();
+  renderTravels();
+}
+
+
+function showModal(title,body,btns=[]){
+  document.getElementById("modal-title").textContent=title;
+  document.getElementById("modal-body").innerHTML=body;
+  document.getElementById("modal-footer").innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls}" onclick="modalAct(${i})">${b.label}</button>`).join("");
+  window._mbtns=btns; document.getElementById("modal-overlay").classList.add("active");
+}
+function modalAct(i){ if(window._mbtns[i]?.action) window._mbtns[i].action(); }
+function closeModal(e){
+  if(e&&e.target!==document.getElementById("modal-overlay")) return;
+  document.getElementById("modal-overlay").classList.remove("active");
+}
+
+// ═══════════════════════════════════════════
+// PRINT FORMULAR
+// ═══════════════════════════════════════════
+function printFormular(empName){
+  const name=empName||currentUser;
+  const emp=getEmp(name); if(!emp) return;
+  const prevRem=Math.max(0,emp.prevDays-emp.usedPrev);
+  const currRem=Math.max(0,emp.currentDays-emp.usedCurrent);
+  const totalRem=prevRem+currRem;
+  const approved=db.requests.filter(r=>r.employeeName===name&&r.status==="approved"&&r.type==="Годишен одмор");
+  const other=db.requests.filter(r=>r.employeeName===name&&r.status==="approved"&&r.type!=="Годишен одмор");
+  const today=new Date().toLocaleDateString("mk-MK");
+  const company=db.company||"";
+  const holList=(db.holidays[YEAR]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+
+  const html=`<!DOCTYPE html><html lang="mk"><head><meta charset="UTF-8">
+<title>Формулар — ${emp.name}</title>
+<style>
+@page{margin:18mm 16mm;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;font-size:11px;color:#111;background:#fff;}
+.header{text-align:center;border-bottom:2.5px solid #111;padding-bottom:12px;margin-bottom:18px;}
+.company{font-size:14px;font-weight:700;margin-bottom:3px;}
+.doc-title{font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.doc-sub{font-size:10.5px;color:#555;}
+.section{margin-bottom:16px;}
+.sec-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#444;border-bottom:1px solid #ccc;padding-bottom:3px;margin-bottom:8px;}
+table{width:100%;border-collapse:collapse;margin-bottom:4px;}
+th{background:#f0f0f0;padding:5px 9px;text-align:left;border:1px solid #ccc;font-weight:700;font-size:10.5px;}
+td{padding:5px 9px;border:1px solid #ddd;font-size:10.5px;}
+.total-row td,.total-row th{background:#e8e8e8;font-weight:700;font-size:11.5px;}
+.hol-row td{background:#f9f2ff;}
+.signatures{display:flex;justify-content:space-between;margin-top:50px;}
+.sig-block{text-align:center;width:210px;}
+.sig-line{border-top:1px solid #333;padding-top:5px;font-size:10px;color:#444;}
+.sig-name{font-weight:700;font-size:10.5px;margin-top:2px;}
+.footer{position:fixed;bottom:8mm;left:16mm;right:16mm;text-align:center;font-size:8.5px;color:#aaa;border-top:1px solid #ddd;padding-top:4px;}
+.no-data{font-size:10.5px;color:#888;font-style:italic;padding:3px 0;}
+</style></head><body>
+<div class="header">
+  ${company?`<div class="company">${company}</div>`:""}
+  <div class="doc-title">Формулар за годишен одмор</div>
+  <div class="doc-sub">Година: ${YEAR} &nbsp;·&nbsp; Датум: ${today}</div>
+</div>
+<div class="section">
+  <div class="sec-title">Податоци за вработениот</div>
+  <table>
+    <tr><th style="width:50%">Вработен</th><td><strong>${emp.name}</strong></td></tr>
+    <tr><th>Денови тековна година (${YEAR})</th><td>${emp.currentDays} дена</td></tr>
+    <tr><th>Искористено — тековна</th><td>${emp.usedCurrent} дена</td></tr>
+    <tr><th>Преостанато — тековна</th><td><strong>${currRem} дена</strong></td></tr>
+    <tr><th>Денови претходна година</th><td>${emp.prevDays} дена</td></tr>
+    <tr><th>Искористено — претходна</th><td>${emp.usedPrev} дена</td></tr>
+    <tr><th>Преостанато — претходна</th><td><strong>${prevRem} дена</strong></td></tr>
+    <tr class="total-row"><td><strong>ВКУПНО ПРЕОСТАНАТО</strong></td><td><strong>${totalRem} работни дена</strong></td></tr>
+  </table>
+</div>
+<div class="section">
+  <div class="sec-title">Искористени одмори (${YEAR})</div>
+  ${approved.length>0?`<table>
+    <tr><th>Период</th><th style="width:95px">Работни дена</th><th>Вклучени празници</th><th>Напомена</th></tr>
+    ${approved.map(r=>`<tr><td>${fmtDate(r.from)} – ${fmtDate(r.to)}</td><td>${r.days}</td><td style="font-size:10px;color:#555">${r.holidaysInRange&&r.holidaysInRange.length>0?r.holidaysInRange.map(h=>h.name).join(", "):"—"}</td><td>${r.note||"—"}</td></tr>`).join("")}
+    <tr class="total-row"><td><strong>Вкупно</strong></td><td><strong>${approved.reduce((s,r)=>s+r.days,0)} дена</strong></td><td colspan="2"></td></tr>
+  </table>`:`<p class="no-data">Нема евидентирани искористени одмори.</p>`}
+</div>
+${other.length>0?`<div class="section">
+  <div class="sec-title">Други одобрени отсуства</div>
+  <table>
+    <tr><th>Тип</th><th>Период</th><th>Напомена</th></tr>
+    ${other.map(r=>`<tr><td>${r.type}</td><td>${fmtDate(r.from)}${r.to&&r.to!==r.from?" – "+fmtDate(r.to):""}</td><td>${r.note||"—"}</td></tr>`).join("")}
+  </table>
+</div>`:""}
+${holList.length>0?`<div class="section">
+  <div class="sec-title">Неработни денови ${YEAR} (не се одбиваат од одмор)</div>
+  <table>
+    <tr><th>Датум</th><th>Назив</th><th>Тип</th></tr>
+    ${holList.map(h=>`<tr class="hol-row"><td>${fmtDate(h.date)}</td><td>${h.name}</td><td>${{national:"Државен",religious:"Верски",other:"Друго"}[h.type]||h.type}</td></tr>`).join("")}
+  </table>
+</div>`:""}
+<div class="signatures">
+  <div class="sig-block"><div class="sig-line">Потпис на вработен</div><div class="sig-name">${emp.name}</div></div>
+  <div class="sig-block"><div class="sig-line">Потпис на администратор</div><div class="sig-name">${db.admin.name}</div></div>
+</div>
+<div class="footer">${company?company+" · ":""}Евиденција на одмори — ${YEAR} &nbsp;·&nbsp; ${today}</div>
+<script>window.onload=function(){window.print();};<\/script>
+</body></html>`;
+
+  const w=window.open("","_blank","width=850,height:1000");
+  if(!w){ alert("Дозволете popup прозорци за печатење."); return; }
+  w.document.write(html); w.document.close();
+}
+
+// (иницијализацијата е на почетокот на JS блокот преку initApp())
+
+// Close edit-req-modal on backdrop click
+document.getElementById("edit-req-modal").addEventListener("click", function(e){
+  if(e.target===this) closeEditModal();
+});
+// Close cancel-req-modal on backdrop click
+document.getElementById("cancel-req-modal").addEventListener("click", function(e){
+  if(e.target===this) closeCancelModal();
+});
+// Close edit-trv-modal on backdrop click
+document.getElementById("edit-trv-modal").addEventListener("click", function(e){
+  if(e.target===this) closeEditTrvModal();
+});
+
+</script>
+</body>
+</html>
